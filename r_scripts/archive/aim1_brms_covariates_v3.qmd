@@ -1,0 +1,970 @@
+---
+title: "Aim 1 BRMS Analyses with covariates"
+author: "Max Greenwald"
+format: html
+editor: visual
+---
+
+# Libraries, BMRS settings, Data
+
+```{r echo=FALSE, include=FALSE,fig.show='hold', results='hide'}
+### Load Libraries & set working directory
+setwd('/Users/msg74/Desktop/powers_lab/Analysis/Aim1_Baseline/r_scripts')
+library(brms)
+library(dplyr)
+library(ggplot2)
+library(glue)
+library(tidyr)
+library(zoo)
+library(bayesplot)
+
+### set BMRS constants
+seed = 5124
+warmup = 1000
+chains = 4
+
+### Load data
+# #Full
+# modeltypes <- c('covariateslife', 'covariatesyear', 'covariates6month','covariatesmonth', 'covariatesrecency',
+#                 'life_cov_stripped', 'year_cov_stripped', "sixmonth_cov_stripped",'month_cov_stripped', 'recency_cov_stripped',
+#                 'life_cov_stripped_chat', 'year_cov_stripped_chat', "sixmonth_cov_stripped_chat",'month_cov_stripped_chat',
+#                 'recency_cov_stripped_chat', 'life_cov_stripped_sp', 'year_cov_stripped_sp',"sixmonth_cov_stripped_sp",'month_cov_stripped_sp', 'recency_cov_stripped_sp')
+
+# No year cuz im in a fucking rush
+modeltypes <- c('covariateslife', 'covariates6month','covariatesmonth', 'covariatesrecency', 'life_cov_stripped', "sixmonth_cov_stripped",'month_cov_stripped', 'recency_cov_stripped',
+                'life_cov_stripped_chat', "sixmonth_cov_stripped_chat",'month_cov_stripped_chat',
+                'recency_cov_stripped_chat', 'life_cov_stripped_sp',"sixmonth_cov_stripped_sp",'month_cov_stripped_sp', 'recency_cov_stripped_sp')
+
+# Initialize empty lists for model dataframes and covariate strings
+model_dfs <- list()
+cov_strs <- list()
+
+# Load data and covariate vectors
+for (name in modeltypes) {
+  model_dfs[[name]] <- read.csv(paste0("/Users/msg74/Desktop/powers_lab/Analysis/Aim1_Baseline/data/final/df_",name,".csv"))
+  
+  namesdf <- read.csv(paste0("/Users/msg74/Desktop/powers_lab/Analysis/Aim1_Baseline/data/final/covariate_vectors/",name,"_cov_vec.csv"), 
+                     header = FALSE, stringsAsFactors = FALSE)
+  covariates <- namesdf[[1]]  # Extract values from the first column
+  covariates <- covariates[covariates != "motivation_5.0"]  # Remove "motivation_5.0"
+  covariate_str <- paste(covariates, collapse = " + ")
+  
+  cov_strs[[name]] <- covariate_str
+}
+
+# Initialize vectors for analysis tracking
+failed_analyses <- c()
+precious_ps <- c()
+
+# # Load additional data
+# df_a_pwpe <- read.csv("/Users/msg74/Desktop/powers_lab/Analysis/Aim1_Baseline/data/final/ach_hgf_vars_full.csv")
+# df_v_pwpe <- read.csv("/Users/msg74/Desktop/powers_lab/Analysis/Aim1_Baseline/data/final/vch_hgf_vars_full.csv")
+
+```
+
+```{r, echo=FALSE, include=FALSE,fig.show='hold', results='hide'}
+#for testing:
+dataframe=model_dfs[["covariateslife"]]
+dv="total_ch_trials"
+settings="binomial_hierarchial"
+yes_trials="total_ch_trials"
+total_trials="total_trials_0"
+iter=4000
+sp_and_covs=cov_strs[["covariateslife"]]
+xlabel='fuck your mother'
+ylabel='CH Rate'
+covs="covariateslife"
+spvar="psycheduse_life_nomic"
+
+# load("/Users/msg74/Desktop/powers_lab/Analysis/Aim1_Baseline/r_scripts/binomial_hierarchial/covariateslife/results/fits/total_vch_trials_covariateslife_fit.RData")
+
+
+
+  # g <- plot(conditional_effects(fit1),plot=F)[[1]]
+  #   g <- g[[spvar]]
+```
+
+# Model Script WITH Covariates
+
+```{r, echo=FALSE, include=FALSE,fig.show='hold', results='hide'}
+brms_covar <- function (settings, dataframe, dv=NA, yes_trials=NA, total_trials=NA, iter=4000, sp_and_covs,xlabel, ylabel,covs,spvar) {
+  
+  assign_spvar <- function(var) {
+  if (grepl("life", var)) {
+    return("psycheduse_life_nomic")
+  } else if (grepl("year", var)) {
+    return("psycheduse_year_nomic")
+  } else if (grepl("6month", var)) {
+    return("psycheduse_6month_nomic")
+  } else if (grepl("month", var)) {
+    return("psycheduse_month_nomic")
+  } else {
+    return("psych_dayslastuse_nomicro")
+  }
+}
+  
+ # #Drop NA rows
+  #dataframe <- dataframe[complete.cases(dataframe[[total_trials]], dataframe[[yes_trials]]), ]  
+  #Define the formula string, family, and link function based on settings in function call
+  if (settings == "binomial_hierarchial"){
+  formula_str <- paste0(yes_trials,"| trials(", total_trials, ") ~ ",sp_and_covs," + (1|record_id)")
+
+  fam_to_use = binomial(link = "logit")
+  
+  dataframe <- dataframe[complete.cases(dataframe[[total_trials]], dataframe[[yes_trials]]),]
+  }
+  
+  else if (settings == "binomial_norm"){
+    formula_str <- paste0(yes_trials,"| trials(", total_trials, ") ~ ",sp_and_covs)
+    fam_to_use = binomial(link = "logit")
+    
+    dataframe <- dataframe[complete.cases(dataframe[[total_trials]], dataframe[[yes_trials]]),]
+  }
+  
+  else if (settings == "gaussian_norm"){
+      formula_str <- paste0(dv," ~ ",sp_and_covs)
+    fam_to_use = gaussian(link = "identity")
+    dataframe <- dataframe[complete.cases(dataframe[[dv]]), ]
+  }
+  
+  else if (settings == "gaussian_hierarchial"){
+      formula_str <- paste0(dv," ~ ",sp_and_covs," + (1|record_id)")
+    fam_to_use = gaussian(link = "identity")
+        dataframe <- dataframe[complete.cases(dataframe[[dv]]), ]
+  }
+  
+  
+  model_formula <- bf(as.formula(formula_str))
+  
+
+  fit1 <- brm(model_formula, 
+              data = dataframe, family = fam_to_use, 
+              seed = seed, warmup = warmup, iter = iter, chains = chains,cores=4)
+  
+  
+  save(fit1, file = paste0("/Users/msg74/Desktop/powers_lab/Analysis/Aim1_Baseline/r_scripts/",settings,"/",covs,"/results/fits/",dv,"_fit.RData"))
+
+  
+ ### Check for chain convergence!
+  convergence_test <- plot(fit1, variable = spvar, regex = TRUE)[[1]]
+  
+  #Save the convergence test visual
+
+ggsave(paste("/Users/msg74/Desktop/powers_lab/Analysis/Aim1_Baseline/r_scripts/",settings,"/",covs,"/convergence_tests/",dv,"_convergence_plot.png", sep=""),convergence_test, width = 10, height = 8, dpi = 800)
+
+# # calculate rhat, check if any are unstisfactory, and save them. 
+
+rhat_combined <- c(summary(fit1)$fixed[, "Rhat"],summary(fit1)$random$record_id[, "Rhat"])
+
+if (length(rhat_combined[abs(1 - rhat_combined) > 0.1])>0){
+  print("UH OH! One of the fixed or random parameters has an rhat more than 0.1 from 1!!!")
+  
+  #Add failed analyses to growing list of failed analyses if rhat outside 0.1 range of 0
+  this_analysis_deets = paste0(settings,sp_and_covs,dv)
+  
+      failed_analyses <- append(failed_analyses,this_analysis_deets)
+
+}
+
+  
+
+save(rhat_combined, file = paste0("/Users/msg74/Desktop/powers_lab/Analysis/Aim1_Baseline/r_scripts/",settings,"/",covs,"/convergence_tests/",dv,"_rhat_combined.RData"))
+
+### Do a posteiror predictive check!
+  posterior_predictive_check <- pp_check(fit1)
+  
+  #Save the posterior predictive check
+  ggsave(paste("/Users/msg74/Desktop/powers_lab/Analysis/Aim1_Baseline/r_scripts/",settings,"/",covs,"/pp_checks/",dv,"_posterior_check_plot.png",sep=""), plot = posterior_predictive_check, width = 10, height = 8, dpi = 800)
+  
+  
+### Plot the actual effect -- 
+  g <- plot(conditional_effects(fit1),ask=F)
+  g <- g[[spvar]]
+  #Need to calculate detection probability and/or convert string into column vector for graph
+
+  if (settings == 'binomial_hierarchial' | settings == 'binomial_norm'){
+    dataframe$detection_prob <- (dataframe[[yes_trials]]/dataframe[[total_trials]])
+    
+  } else if (settings == 'gaussian_hierarchial' | settings == 'gaussian_norm'){
+    print(paste0("Settings are ",settings," and dv is ",dv," so we assign the column to detection_prob"))
+    dataframe$detection_prob <- dataframe[[dv]]
+    
+  }
+
+  dataframe$this_spvar <- dataframe[[spvar]]
+
+  g <- g + 
+    geom_point(data = dataframe, aes(x = this_spvar, y = detection_prob), 
+               color = "red", size = 2,inherit.aes = FALSE) +
+    labs(x = xlabel, y = ylabel)
+  
+  
+       ggsave(paste('/Users/msg74/Desktop/powers_lab/Analysis/Aim1_Baseline/r_scripts/',settings,"/",covs,'/results/visualizations/',dv,'_plot.png',sep=""), plot = g, width = 8, height = 6, units = "in", dpi = 600)
+       
+  ##### Last step: save basic results and a summary df and record whether it was "significant"
+  # Extract the regression coefficients and confidence intervals
+  result_df <- data.frame(summary(fit1)$fixed)
+  
+    write.csv(result_df,paste('/Users/msg74/Desktop/powers_lab/Analysis/Aim1_Baseline/r_scripts/',settings,"/",covs,'/results/summary_dfs/',dv,'.csv',sep=""),row.names = FALSE)
+    
+    # Keep track of significant and non significant analyses:
+    coefs = summary(fit1)$fixed
+  if (((coefs[spvar,3]<0) & (coefs[spvar,4]<0)) | ((coefs[spvar,3]>0) & (coefs[spvar,4]>0))){
+    precious_ps <- append(precious_ps,savepath)
+  }
+  
+  save(failed_analyses,file="/Users/msg74/Desktop/powers_lab/Analysis/Aim1_Baseline/r_scripts/failed_analyses.RData")
+    save(failed_analyses,file="/Users/msg74/Desktop/powers_lab/Analysis/Aim1_Baseline/r_scripts/sig_analyses.RData")
+       
+       return(result_df)
+}
+
+
+```
+
+## Run for all CH Binomial variables:
+
+```{r echo=FALSE, include=FALSE,fig.show='hold', results='hide'}
+
+# modeltypes <- c('covariateslife', 'covariatesyear', 'covariatesmonth', 'covariatesrecency', 'life_cov_stripped', 'year_cov_stripped', 'month_cov_stripped', 'recency_cov_stripped', 'life_cov_stripped_chat', 'year_cov_stripped_chat', 'month_cov_stripped_chat', 'recency_cov_stripped_chat', 'life_cov_stripped_sp', 'year_cov_stripped_sp', 'month_cov_stripped_sp', 'recency_cov_stripped_sp')
+
+modeltypes <- c("year_cov_stripped")
+
+# function to get the xlab based on model type
+assign_xlab <- function(var) {
+  if (grepl("life", var)) {
+    return("Lifetime SP Uses")
+  } else if (grepl("year", var)) {
+    return("Past Year SP Uses")
+  } else if (grepl("6month", var)) {
+    return("Past 6 Month SP Uses")
+  } else if (grepl("month", var)) {
+    return("Past Month SP Uses")
+  } else {
+    return("Days since last SP")
+  }
+}
+
+
+# function to get the spvar based on model type
+assign_spvar <- function(var) {
+  if (grepl("life", var)) {
+    return("psycheduse_life_nomic")
+  } else if (grepl("year", var)) {
+    return("psycheduse_year_nomic")
+  } else if (grepl("6month", var)) {
+    return("psycheduse_6month_nomic")
+  } else if (grepl("month", var)) {
+    return("psycheduse_month_nomic")
+  } else {
+    return("psych_dayslastuse_nomicro")
+  }
+}
+
+
+for (name in modeltypes){
+  
+### For-Loop for going through all the different detection probabilities for each stimulus intensity
+detection_vars <- c('total_ch_trials', 'hits_75', 'total_vch_trials', 'vch_hits_75')
+trial_vars <- c('total_trials_0', 'total_trials_75', 'total_vch_trials_0', 'total_vch_trials_75')
+ylabs <- c('CH Rate', '75% Detection Probability', 'VCH Rate', '75% Detection Probability')
+
+for (x in 1:length(detection_vars)){
+      
+        for (setting in c('binomial_hierarchial','binomial_norm')){
+          
+### ####For testing this fucking bullshit:          
+# thisfit <- brms_covar(dataframe=model_dfs[[name]] , dv=detection_vars[x], settings=setting, yes_trials=detection_vars[x], total_trials=trial_vars[x], iter=4000, sp_and_covs=cov_strs[[name]] , xlabel=assign_xlab(name), ylabel=ylabs[x],covs=name,spvar=assign_spvar(name))
+            
+            tryCatch({
+                thisfit <- brms_covar(dataframe=model_dfs[[name]] , dv=detection_vars[x], settings=setting, yes_trials=detection_vars[x], total_trials=trial_vars[x], iter=10000, sp_and_covs=cov_strs[[name]] , xlabel=assign_xlab(name), ylabel=ylabs[x],covs=name,spvar=assign_spvar(name))
+            }, error = function(e) {
+                print(paste0("Error with ", detection_vars[x], " the error: ", e))
+            },
+            finally = {
+                print(paste0("Finished analysis for ", detection_vars[x]))
+            })
+
+    }
+
+}
+}
+
+```
+
+# Run it with gaussian variables!
+
+```{r echo=FALSE, include=FALSE}
+### For-Loop for going through all the different detection probabilities for each stimulus intensity
+# List of all the model types minus 6 month ones
+modeltypes <- c('covariateslife', 'covariatesyear', 'covariatesmonth', 'covariatesrecency', 'life_cov_stripped', 'year_cov_stripped', 'month_cov_stripped', 'recency_cov_stripped', 'life_cov_stripped_chat', 'year_cov_stripped_chat', 'month_cov_stripped_chat', 'recency_cov_stripped_chat', 'life_cov_stripped_sp', 'year_cov_stripped_sp', 'month_cov_stripped_sp', 'recency_cov_stripped_sp')
+
+
+# function to get the xlab based on model type
+assign_xlab <- function(var) {
+  if (grepl("life", var)) {
+    return("Lifetime SP Uses")
+  } else if (grepl("year", var)) {
+    return("Past Year SP Uses")
+  } else if (grepl("6month", var)) {
+    return("Past 6 Month SP Uses")
+  } else if (grepl("month", var)) {
+    return("Past Month SP Uses")
+  } else {
+    return("Days since last SP")
+  }
+}
+
+  assign_spvar <- function(var) {
+  if (grepl("life", var)) {
+    return("psycheduse_life_nomic")
+  } else if (grepl("year", var)) {
+    return("psycheduse_year_nomic")
+  } else if (grepl("6month", var)) {
+    return("psycheduse_6month_nomic")
+  } else if (grepl("month", var)) {
+    return("psycheduse_month_nomic")
+  } else {
+    return("psych_dayslastuse_nomicro")
+  }
+}
+
+
+for (name in modeltypes) {
+  
+### For-Loop for going through all the different detection probabilities for each stimulus intensity
+dvs <- c('ffmq_total_bl',
+         'asi_tot',
+         'absorption_tot_bl',
+         'phq9_tot',
+         'pdi_total',
+         'lshs_total', 
+         'win_stay_percent', 
+         'win_switch_percent', 
+         'lose_switch_percent', 
+         'lose_stay_percent', 
+         'correct_errors',
+         'perseverative_errors',
+         'regressive_errors',
+         'jtc_errors', 
+         'correct_fisher', 
+         'perseveration_errors',"ach_task_short_baseline_nu","ach_task_short_baseline_nu_log","ach_task_short_baseline_omega2",
+"ach_task_short_baseline_omega3",
+"ach_task_short_baseline_beta",
+"vch_short_psychedelic_bl_nu","vch_short_psychedelic_bl_nu_log",
+"vch_short_psychedelic_bl_omega2",
+"vch_short_psychedelic_bl_omega3",
+"vch_short_psychedelic_bl_beta")
+
+
+ylabs <- c('Trait Mindfulness (FFMQ)',
+           'Aberrant Salience (ASI)',
+           'Absorption (ETAS)',
+           'Depressive Symptoms (PHQ9)',
+           'Delusional Ideation (PDI)',
+           'Trait Hallucinatory Predisposition (LSHS)',
+           'PRL % Win Stay',
+           'PRL % Win Switch',
+           'PRL % Lose Switch',
+           'PRL % Lose Stay',
+           'PRL Accuracy',
+           'PRL Perseverative Errors',
+           'PRL JTC Errors',
+           'Fisher Task JTC Errors', 
+           'Fisher Task Accuracy', 
+           'Fisher Task Perseverative Errors',"ACH Nu","ACH Nu (log)","ACH Omega (2)",
+           "ACH Omega (3)",
+           "ACH Beta",
+           "VCH Nu","VCH Nu (log)",
+           "VCH Omega (2)",
+           "VCH Omega (3)",
+           "VCH Beta")
+
+
+
+for (x in 1:length(dvs)){
+      
+      for (setting in c('gaussian_hierarchial','gaussian_norm')){
+            
+            tryCatch({       
+                thisfit <- brms_covar(dataframe=model_dfs[[name]] , dv=dvs[x], settings=setting, yes_trials=NA, total_trials=NA, iter=10000, sp_and_covs=cov_strs[[name]] , xlabel=assign_xlab(name), ylabel=ylabs[x],covs=name,spvar=assign_spvar(name))
+            }, error = function(e) {
+                print(paste0("Error with ", dvs[x], " the error: ", e))
+            },
+            finally = {
+                print(paste0("Finished analysis for ",name,": ", dvs[x]))
+            })
+    
+    }
+
+  }
+}
+
+
+```
+
+# Fuck it run it for HGF and Binomial
+
+```{r}
+
+print(precious_ps)
+
+for (name in modeltypes) {
+  
+dvs <- c('pws1_median_ach', 'pws2_median_ach', 'x1_median_ach', 'x2_median_ach', 'pws1_median_vch', 'pws2_median_vch', 'x1_median_vch', 'x2_median_vch')
+
+ylabs <-c('PE Precision Weighting (Auditory; 1st level)','PE Precision Weighting (Auditory; 2nd level)','Tone:Image Contingency Belief (X2)','Tone:Image Contingency Belief Volatility (X3)','PE Precision Weighting (Visual; 1st level)','PE Precision Weighting (Visual; 2nd level)','Image:Tone Contingency Belief (X2)','Image:Tone Contingency Belief Volatility (X3)')
+
+
+  for (x in 1:length(dvs)){
+      
+      for (setting in c('gaussian_hierarchial','gaussian_norm')){
+            
+            tryCatch({       
+                thisfit <- brms_covar(dataframe=model_dfs[[name]] , dv=dvs[x], settings=setting, yes_trials=NA, total_trials=NA, iter=10000, sp_and_covs=cov_strs[[name]] , xlabel=assign_xlab(name), ylabel=ylabs[x],covs=name,spvar=assign_spvar(name))
+            }, error = function(e) {
+                print(paste0("Error with ", dvs[x], " the error: ", e))
+            },
+            finally = {
+                print(paste0("Finished analysis for ",name,": ", dvs[x]))
+            })
+    
+    }
+
+  }
+}
+
+# List of all the model types minus 6 month ones
+modeltypes <- c('covariateslife', 'covariatesyear', 'covariatesmonth', 'covariatesrecency', 'life_cov_stripped', 'year_cov_stripped', 'month_cov_stripped', 'recency_cov_stripped', 'life_cov_stripped_chat', 'year_cov_stripped_chat', 'month_cov_stripped_chat', 'recency_cov_stripped_chat', 'life_cov_stripped_sp', 'year_cov_stripped_sp', 'month_cov_stripped_sp', 'recency_cov_stripped_sp')
+
+# function to get the xlab based on model type
+assign_xlab <- function(var) {
+  if (grepl("life", var)) {
+    return("Lifetime SP Uses")
+  } else if (grepl("year", var)) {
+    return("Past Year SP Uses")
+  } else if (grepl("6month", var)) {
+    return("Past 6 Month SP Uses")
+  } else if (grepl("month", var)) {
+    return("Past Month SP Uses")
+  } else {
+    return("Days since last SP")
+  }
+}
+
+
+# function to get the spvar based on model type
+assign_spvar <- function(var) {
+  if (grepl("life", var)) {
+    return("psycheduse_life_nomic")
+  } else if (grepl("year", var)) {
+    return("psycheduse_year_nomic")
+  } else if (grepl("6month", var)) {
+    return("psycheduse_6month_nomic")
+  } else if (grepl("month", var)) {
+    return("psycheduse_month_nomic")
+  } else {
+    return("psych_dayslastuse_nomicro")
+  }
+}
+
+
+for (name in modeltypes){
+  
+### For-Loop for going through all the different detection probabilities for each stimulus intensity
+detection_vars <- c('total_ch_trials', 'hits_75', 'total_vch_trials', 'vch_hits_75')
+trial_vars <- c('total_trials_0', 'total_trials_75', 'total_vch_trials_0', 'total_vch_trials_75')
+ylabs <- c('CH Rate', '75% Detection Probability', 'VCH Rate', '75% Detection Probability')
+
+for (x in 1:length(detection_vars)){
+      
+        for (setting in c('binomial_hierarchial','binomial_norm')){
+          
+### ####For testing this fucking bullshit:          
+# thisfit <- brms_covar(dataframe=model_dfs[[name]] , dv=detection_vars[x], settings=setting, yes_trials=detection_vars[x], total_trials=trial_vars[x], iter=4000, sp_and_covs=cov_strs[[name]] , xlabel=assign_xlab(name), ylabel=ylabs[x],covs=name,spvar=assign_spvar(name))
+            
+            tryCatch({
+                thisfit <- brms_covar(dataframe=model_dfs[[name]] , dv=detection_vars[x], settings=setting, yes_trials=detection_vars[x], total_trials=trial_vars[x], iter=10000, sp_and_covs=cov_strs[[name]] , xlabel=assign_xlab(name), ylabel=ylabs[x],covs=name,spvar=assign_spvar(name))
+            }, error = function(e) {
+                print(paste0("Error with ", detection_vars[x], " the error: ", e))
+            },
+            finally = {
+                print(paste0("Finished analysis for ", detection_vars[x]))
+            })
+
+    }
+
+}
+}
+
+    print(precious_ps)
+```
+
+a
+
+### Running just for the pwPE medians now...
+
+```{r}
+df <- read.csv("/Users/msg74/Desktop/powers_lab/Analysis/Aim1_Baseline/data/final/df_bl_11-06-2024.csv")
+
+dvs <- c("pwPE1_med_ach","pwPE2_med_ach","pwPE1_med_vch","pwPE2_med_vch")
+
+ylabs <- c("Median Prediction Error","Median Prediction Error","Median Prediction Error","Median Prediction Error")
+
+ sp_vars <- c('psycheduse_month_nomic', 'psycheduse_6month_nomic', 'psycheduse_year_nomic', 'psycheduse_life_nomic','psych_dayslastuse_nomicro')
+    
+    xlabs <- c('Past Month SP Uses', 'Past 6 Month SP Uses', 'Past Year SP Uses', 'Lifetime SP Uses','Days since last SP')
+
+for (x in seq_along(dvs)){
+
+    
+for (i in seq_along(sp_vars)){
+      
+    tryCatch({       
+    thisfit <- no_covar(dataframe=df,dv=dvs[x], settings='gaussian_hierarchial', yes_trials=NA, total_trials=NA, iter=6000, sp_and_covs=sp_vars[i], xlabel=xlabs[i], ylabel=ylabs[x])
+    }, error = function(e){print(paste0("Error with ",dvs[x]," the error: ",e))},
+
+finally = {print(paste0("Finished analysis for ",dvs[x]," x ",sp_vars[i]))})
+      
+    
+ }
+
+
+}
+```
+
+# 
+
+# Run on just super long dataframes
+
+```{r}
+df_a_pwpe <- read.csv("/Users/msg74/Desktop/powers_lab/Analysis/Aim1_Baseline/data/final/ach_pwpes_trimmed.csv")
+
+dvs <- c("pwPE1_ach","pwPE2_ach")
+
+ylabs <- c("Prediction Error","Prediction Error")
+
+    sp_vars <- c('psycheduse_month_nomic', 'psycheduse_6month_nomic', 'psycheduse_year_nomic', 'psycheduse_life_nomic','psych_dayslastuse_nomicro')
+    
+    xlabs <- c('Past Month SP Uses', 'Past 6 Month SP Uses', 'Past Year SP Uses', 'Lifetime SP Uses','Days since last SP')
+
+for (x in seq_along(dvs)){
+
+    
+for (i in seq_along(sp_vars)){
+      
+    tryCatch({       
+    thisfit <- no_covar(dataframe=df_a_pwpe,dv=dvs[x], settings='gaussian_hierarchial', yes_trials=NA, total_trials=NA, iter=6000, sp_and_covs=sp_vars[i], xlabel=xlabs[i], ylabel=ylabs[x])
+    }, error = function(e){print(paste0("Error with ",dvs[x]," the error: ",e))},
+
+finally = {print(paste0("Finished analysis for ",dvs[x]," x ",sp_vars[i]))})
+      
+    
+ }
+
+
+}
+  ############ Repeat for VCH
+    
+    df_v_pwpe <- read.csv("/Users/msg74/Desktop/powers_lab/Analysis/Aim1_Baseline/data/final/vch_pwpes_trimmed.csv")
+    
+    dvs <- c("pwPE1_vch","pwPE2_vch")
+
+ylabs <- c("Prediction Error","Prediction Error")
+
+    sp_vars <- c('psycheduse_month_nomic', 'psycheduse_6month_nomic', 'psycheduse_year_nomic', 'psycheduse_life_nomic','psych_dayslastuse_nomicro')
+    
+    xlabs <- c('Past Month SP Uses', 'Past 6 Month SP Uses', 'Past Year SP Uses', 'Lifetime SP Uses','Days since last SP')
+
+for (x in seq_along(dvs)){
+
+    
+for (i in seq_along(sp_vars)){
+      
+    tryCatch({       
+    thisfit <- no_covar(dataframe=df_v_pwpe,dv=dvs[x], settings='gaussian_hierarchial', yes_trials=NA, total_trials=NA, iter=6000, sp_and_covs=sp_vars[i], xlabel=xlabs[i], ylabel=ylabs[x])
+    }, error = function(e){print(paste0("Error with ",dvs[x]," the error: ",e))},
+
+finally = {print(paste0("Finished analysis for ",dvs[x]," x ",sp_vars[i]))})
+      
+    
+ }
+
+
+}
+
+```
+
+# HGF vars from MATLab this time...
+
+```{r}
+
+
+dvs <- c("ach_task_short_baseline_nu","ach_task_short_baseline_nu_log","ach_task_short_baseline_omega2",
+    "ach_task_short_baseline_omega3",
+    "ach_task_short_baseline_beta",
+    "vch_short_psychedelic_bl_nu","vch_short_psychedelic_bl_nu_log",
+    "vch_short_psychedelic_bl_omega2",
+    "vch_short_psychedelic_bl_omega3",
+    "vch_short_psychedelic_bl_beta")
+
+ylabs <- c("ACH Nu","ACH Nu (log)","ACH Omega (2)",
+    "ACH Omega (3)",
+    "ACH Beta",
+    "VCH Nu","VCH Nu (log)",
+    "VCH Omega (2)",
+    "VCH Omega (3)",
+    "VCH Beta")
+
+    sp_vars <- c('psycheduse_month_nomic', 'psycheduse_6month_nomic', 'psycheduse_year_nomic', 'psycheduse_life_nomic','psych_dayslastuse_nomicro')
+    
+    xlabs <- c('Past Month SP Uses', 'Past 6 Month SP Uses', 'Past Year SP Uses', 'Lifetime SP Uses','Days since last SP')
+
+for (x in seq_along(dvs)){
+
+    
+for (i in seq_along(sp_vars)){
+      
+      for (setting in c('gaussian_hierarchial','gaussian_norm')){
+     
+    tryCatch({       
+    thisfit <- no_covar(dataframe=df,dv=dvs[x], settings=setting, yes_trials=NA, total_trials=NA, iter=6000, sp_and_covs=sp_vars[i], xlabel=xlabs[i], ylabel=ylabs[x])
+    }, error = function(e){print(paste0("Error with ",dvs[x]," the error: ",e))},
+
+finally = {print(paste0("Finished analysis for ",dvs[x]," x ",sp_vars[i]))})
+      
+    }
+    
+ }
+
+
+}
+```
+
+```         
+```
+
+# Fiddlin'
+
+```{r}
+
+thisfit <- binomial_hierarch(dataframe=df, settings="binomial_hierarchial", yes_trials='total_ch_trials', total_trials='total_trials_0', iter=4000, sp_and_covs='psych_dayslastuse_nomicro', ylabel='CH Probability')
+
+
+thisfit
+# #calculate rhat
+summary(thisfit)$random$record_id[,"Rhat"] 
+[, "Rhat"]
+
+print(rhat_fixed$Rhat)
+
+rhat_monotonic <- summary(fit1)$fixed[, "Rhat"]
+
+rhat_combined <- c(summary(thisfit)$fixed[, "Rhat"],summary(thisfit)$random[, "Rhat"])
+
+if (length(rhat_combined[abs(1 - rhat_combined) > 0.1])>0){
+  print("UH OH! One of the fixed or random parameters has an rhat more than 0.1 from 1!!!")
+}
+
+save(rhat_combined, file = paste0("/Users/msg74/Desktop/powers_lab/Analysis/Aim1_Baseline/r_scripts/",settings,"/",covs,"/convergence_tests/",dv,'_',covs,"_rhat_combined.RData"))
+
+ g <- plot(conditional_effects(thisfit)) 
+    g <- g[[spvar]]
+  obj_df <- g$data # Get the data from the model fit object
+  
+  print(g)
+  
+  obj_df$detection_prob <- (obj_df$total_ch_trials/obj_df$total_trials_0)
+  
+  print(obj_df)
+  
+  obj_df$total_trials_0
+  
+  obj_df$total_ch_trials
+  
+  print(obj_df$detection_prob)
+  
+  scatter_plot <- ggplot(obj_df, aes(x = psych_dayslastuse_nomicro, y = detection_prob)) +
+  geom_point(color = "red", size = 2) +
+  labs(x = "Last SP Use", y = "CH Rate") +
+  theme_minimal()
+
+# Print the scatter plot
+print(scatter_plot)
+  
+  g + 
+  geom_point(aes(x = obj_df$psych_dayslastuse_nomicro, y = (obj_df$total_ch_trials/obj_df$total_trials_0), color = "red", size = 2))
+  
+  
+  
+  df
+  
+  # Assuming 'g' is the original plot with its own data
+# 'df_scatter' is the dataframe for the scatter plot
+
+g + 
+  geom_point(data = df, aes(x = psych_dayslastuse_nomicro, y = ach_bl_yes_0), 
+             color = "red", size = 2,inherit.aes = FALSE) +
+  labs(x = "Last SP Use", y = "CH Rate")
+
+print(g)
+  
+  #Do just one scatterplot
+  scatter_plot <- ggplot(df, aes(x = psych_dayslastuse_nomicro, y = ach_bl_yes_0)) +
+  geom_point(color = "red", size = 2) +
+  labs(x = "Last SP Use", y = "CH Rate") +
+  theme_minimal()
+
+# Print the scatter plot
+print(scatter_plot)
+```
+
+```{r}
+# load("/Users/msg74/Downloads/ach_task_short_baseline_nu_fit.RData")
+# 
+# print(nobs(fit1))
+
+source("/Users/msg74/Desktop/powers_lab/Analysis/Aim1_Baseline/r_scripts/aim1_brms_masterfunction.R")
+
+name = "covariateslife"
+dv="total_ch_trials"
+setting="binomial_hierarchial"
+yes_trials="total_ch_trials"
+total_trials="total_trials_0"
+xlabel='fuck your mother'
+ylabel='CH Rate'
+covs="covariateslife"
+spvar="psycheduse_life_nomic"
+
+thisfit <- brms_master(dataframe=model_dfs[[name]] , dv=dv, settings=setting, yes_trials=yes_trials, total_trials=total_trials, iter=10000, sp_and_covs=cov_strs[[name]] , xlabel=xlabel, ylabel=ylabel,covs=name,spvar=spvar)
+
+
+
+```
+
+# List of variables
+
+```{r}
+###LIST OF IVs!!!!!
+
+#Number of uses in certain timespan
+psyceduse_month_nomic
+psyceduse_6month_nomic
+psyceduse_year_nomic
+psyceduse_life_nomic
+#ordinal use during heaviest using period and how long it lasted
+halluc_hpfreq
+halluc_hpspan
+#days since last use
+psych_dayslastuse_nomicro
+#ordinal how often they're currently using psychedelics
+psychedelicuse_freq
+#ordinal how long they've been using psychedelics at this rate
+psychedelicuse_freq_per
+
+#dichotomous use in each time period
+psychedelicuse_yn_6month
+psychedelicuse_yn_life
+psychedelicuse_yn_year
+psychedelicuse_yn_month
+
+#microdoses
+psyceduse_month_nomic
+psyceduse_6month_nomic
+psyceduse_year_nomic
+psyceduse_life_nomic
+
+psycheduse_life_micro
+
+
+###LIST OF DVs!!!!!
+'baggot_total'
+'ffmq_total_bl'
+'phq9_tot'
+'pdi_total'
+'pdi_distress'
+'pdi_frequency'
+'lshs_total'
+'chat_ah_tot'
+'chat_vh_tot'
+voice_frequency_2_v2 #How often do you have auditory hallucinations? -- ordinal
+chat_ah_freq5_v2 #How often do you hear things others cannot hear? -- ordinal
+chat_vh_freq4_v2 #How often do you see things others cannot see? -- ordinal
+vision_frequency_v2 # How often do you have visual hallucinations? -- ordinal
+
+###Things to split analysis by
+persistvis_time #9 for still happens
+druginducedpsychosis_yesno
+psychedelic_age #age of first use
+motivation #reason for using psychedelics
+chat_ah_results_v2 >1 = auditory hallucinations basically present
+chat_vh_results_v2 >1 = visual hallucinations basically 
+chat_vh5_v2 = 1 = yes visual hallucination
+chat_ah7_v2 = 1= yes auditory hallucination
+
+### Things to control for
+
+
+```
+
+# Graveyard
+
+```{r}
+dataframe=model_dfs[["covariateslife"]]
+dv="total_ch_trials"
+settings="binomial_hierarchial"
+yes_trials="total_ch_trials"
+total_trials="total_trials_0"
+iter=4000
+sp_and_covs=cov_strs[["covariateslife"]] 
+xlabel='fuck your mother'
+ylabel='CH Rate'
+covs="covariateslife"
+
+
+
+ if (settings == "binomial_hierarchial"){
+  formula_str <- paste0(yes_trials,"| trials(", total_trials, ") ~ ",sp_and_covs," + (1|record_id)")
+
+  fam_to_use = binomial(link = "logit")
+
+  dataframe <- dataframe[complete.cases(dataframe[[total_trials]], dataframe[[yes_trials]]),]
+ }
+
+  model_formula <- bf(as.formula(formula_str))
+  
+   
+ fit1 <- brm(model_formula,
+             data = dataframe, family = fam_to_use,
+             seed = seed, warmup = warmup, iter = iter, chains = chains,cores=4)
+ 
+ columns_to_keep <- c("psycheduse_life_nomic", "psychedelic_primary_2.0", "atypicals_life", "psychedelic_primary_3.0", "psychedelic_primary_5.0", "PC9", "motivation_2.0", "motivation_3.0", "PC1", "PC5", "PC3", "psych_spectrum_v2", "motivation_4.0", "psycheduse_month_nomic", "psychedelic_primary_6.0", "PC6", "psychedelic_primary_4.0", "PC2", "PC7", "PC8", "PC4")
+
+  
+  subset_dataframe <- dataframe[, columns_to_keep]
+
+    ##### Remove any of the variables if there is only one level
+  single_level_cols <- names(which(sapply(dataframe, function(x) length(unique(na.omit(x))) <2)))
+  for (col in single_level_cols){
+    subset_dataframe[[col]] <- NULL
+  }
+  
+  single_level_cols <- names(which(sapply(subset_dataframe, function(x) length(unique(na.omit(x))) <2)))
+  print(paste0("The following columns have only 1 level when running ",covs,":",single_level_cols))
+
+
+ 
+columns_stud <- c("psycheduse_life_nomic", "psychedelic_primary_2.0", "atypicals_life", "psychedelic_primary_3.0", "psychedelic_primary_5.0", "PC9", "motivation_2.0", "motivation_3.0", "PC1", "PC5", "PC3", "psych_spectrum_v2", "motivation_4.0", "psycheduse_month_nomic", "psychedelic_primary_6.0", "PC6", "psychedelic_primary_4.0", "PC2", "PC7", "PC8", "PC4","student_yn")
+
+
+single_level_cols <- names(which(sapply(subset_dataframe, function(x) length(unique(na.omit(x))) == 1)))
+ 
+ 
+# studentfucks <- dataframe[,columns_stud]
+# studentfucks <- dataframe[df$student_yn==1,]
+# 
+# print(nrow(d))
+# 
+# print(nrow(na.omit(subset_dataframe)))
+# 
+# print(nrow(na.omit(studentfucks)))
+
+
+# print(colSums(is.na(subset_dataframe)))
+
+# # Drop NA rows first
+# clean_df <- na.omit(subset_dataframe)
+# 
+# # Get counts for each column
+# for(col in names(clean_df)) {
+#   cat("\nCounts for", col, ":\n")
+#   print(table(clean_df[[col]]))
+# }
+# 
+# 
+# 
+# ### Enhanced boolean conversion function with debugging
+# convert_booleans <- function(df) {
+#   # Print column types before conversion
+#   cat("\nColumn types before conversion:\n")
+#   print(sapply(df, class))
+#   
+#   # Identify boolean columns more broadly
+#   bool_cols <- sapply(df, function(x) {
+#     is.logical(x) || 
+#     (is.character(x) && all(x %in% c("TRUE", "FALSE", NA))) ||
+#     (is.factor(x) && all(levels(x) %in% c("TRUE", "FALSE")))
+#   })
+#   
+#   if (any(bool_cols)) {
+#     cat("\nConverting boolean columns to factors (0 vs 1):\n")
+#     print(names(df)[bool_cols])
+#     
+#     df[bool_cols] <- lapply(df[bool_cols], function(col) {
+#       # Convert to numeric first, then to factor
+#       num_val <- as.numeric(as.logical(col))
+#       factor(num_val, levels = c(0, 1))
+#     })
+#     
+#     # Verify conversion
+#     cat("\nColumn types after conversion:\n")
+#     print(sapply(df[bool_cols], class))
+#   } else {
+#     cat("\nNo boolean columns detected.\n")
+#   }
+#   
+#   return(df)
+# }
+# 
+# ### Process each dataframe
+# for (type in modeltypes) {
+#   cat("\n\nProcessing dataframe:", type, "\n")
+#   
+#   # Convert booleans
+#   model_dfs[[type]] <- convert_booleans(model_dfs[[type]])
+#   
+#   # Find and remove single-level columns
+#   single_level_cols <- names(which(sapply(model_dfs[[type]], function(x) {
+#     length(unique(na.omit(x))) < 2
+#   })))
+#   
+#   if (length(single_level_cols) > 0) {
+#     cat("\nRemoving single-level columns:\n")
+#     print(single_level_cols)
+#     
+#     # Remove columns in one step
+#     model_dfs[[type]] <- model_dfs[[type]][, !(names(model_dfs[[type]]) %in% single_level_cols)]
+#   } else {
+#     cat("\nNo single-level columns found.\n")
+#   }
+# }
+# 
+# ### Verification step
+# for (type in modeltypes) {
+#   cat("\n\nVerifying dataframe:", type, "\n")
+#   
+#   # Check for any remaining boolean columns
+#   bool_cols <- sapply(model_dfs[[type]], is.logical)
+#   if (any(bool_cols)) {
+#     cat("Warning: Still have boolean columns:\n")
+#     print(names(model_dfs[[type]])[bool_cols])
+#   } else {
+#     cat("No boolean columns remaining - conversion successful.\n")
+#   }
+#   
+#   # Check for any remaining single-level columns
+#   single_cols <- names(which(sapply(model_dfs[[type]], function(x) length(unique(na.omit(x))) < 2)))
+#   if (length(single_cols) > 0) {
+#     cat("Warning: Still have single-level columns:\n")
+#     print(single_cols)
+#   } else {
+#     cat("No single-level columns remaining - removal successful.\n")
+#   }
+#   
+#   # Print summary of current column types
+#   cat("\nFinal column types:\n")
+#   print(sapply(model_dfs[[type]], class))
+# }
+# 
+# df_bl = read.csv("/Users/msg74/Desktop/powers_lab/Analysis/Aim1_Baseline/data/final/df_bl_01-29-2025.csv")
+```

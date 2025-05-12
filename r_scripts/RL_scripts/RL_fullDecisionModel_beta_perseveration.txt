@@ -1,0 +1,1 @@
+P(1t) = (e^(beta * Q(1t) + choice(t-1)*w))/((e^(beta * Q(1t) + choice(t-1)*w))+(e^(beta*Q(0t)+|(1-choice(t-1)|*w))))

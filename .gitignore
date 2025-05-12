@@ -1,0 +1,5 @@
+# New attempt to ignore everything except specific directories
+data/
+results/
+example_cov_direcotry_structure/
+job_results/

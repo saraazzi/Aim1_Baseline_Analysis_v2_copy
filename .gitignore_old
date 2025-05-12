@@ -1,0 +1,8 @@
+# New attempt to ignore everything except specific directories
+/*
+!matlab_scripts/
+!python_scripts/
+!r_scripts/
+
+# Ignore hidden files in r_scripts
+r_scripts/.*

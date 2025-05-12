@@ -1,0 +1,63 @@
+---
+title: "Example_r_script"
+author: "Max"
+format: html
+editor: visual
+---
+
+## Quarto
+
+Quarto enables you to weave together content and executable code into a finished document. To learn more about Quarto see <https://quarto.org>.
+
+## This is an example function that goes through rows in a dataframe to create new column:
+
+```{r}
+###Function to create new dataframe because raw csv file used in spacejunk uses first column for the first round in each level (because there is no prior trial) and otherwise uses 2nd column
+
+
+interleave_columns <- function(df) {
+  
+  # you can make vectors that are the same length as the dataframe that will become columns
+  trialvec <- c()
+  roundvec <- c()
+  
+  for (i in 1:nrow(df)){
+    
+    #vecor that will be column called 'round' is the same as the 3rd column in the dataframe we feed to this fucntion
+    roundvec[i]=df[i,3]
+    
+    
+    #trial vector that will be column for trials is equal to the FIRST column if it's the first row in df...
+    if (i<2){
+      trialvec[i]=df[i,1]
+      
+    }
+    
+    #if the row above is from a different round (level), then again the trial is in the FIRST column
+    else if (df[i,'round'] != df[(i-1),'round']){
+      trialvec[i]=df[i,1]
+    }
+    
+    else {
+      #otherwise (for most rows) the trial is equal to the 2nd column from the df we feed it
+      trialvec[i]=df[i,2]
+      
+    }
+    
+
+  }
+  new_df <- data.frame(trials = trialvec,round = roundvec)
+  
+    return(new_df)
+}
+
+```
+
+You can add options to executable code like this
+
+```{r}
+#| echo: false
+2 * 2
+```
+
+The `echo: false` option disables the printing of code (only output is displayed).

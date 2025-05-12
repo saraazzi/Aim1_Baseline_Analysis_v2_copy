@@ -1,0 +1,3 @@
+scp -r msg74@transfer-mccleary.ycrc.yale.edu:/home/msg74/sobp_brms/binomial_hierarchial /Users/msg74/Desktop/powers_lab/Analysis/Aim1_Baseline/results/brms_results
+
+scp -r msg74@transfer-mccleary.ycrc.yale.edu:/home/msg74/sobp_brms/gaussian_norm /Users/msg74/Desktop/powers_lab/Analysis/Aim1_Baseline/results/brms_results
