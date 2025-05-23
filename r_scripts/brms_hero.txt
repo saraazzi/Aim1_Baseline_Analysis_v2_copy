@@ -1,0 +1,1 @@
+# to run: module load dSQ; dsq --job-file brms_hero.txt --mem-per-cpu 4g -t 120:00 --mail-type ALL
