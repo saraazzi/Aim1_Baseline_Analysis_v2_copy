@@ -8,4 +8,7 @@ source "$(conda info --base)/etc/profile.d/conda.sh"
 conda activate python_analysis
 
 # Run the Python script
-python /home/msg74/sample_matching/find_matching_sample_forprl.py
+python /home/msg74/sample_matching/find_matching_sample_forprl_noraven.py
+
+python /home/msg74/sample_matching/find_matching_sample_forprl_nomissing.py
+
