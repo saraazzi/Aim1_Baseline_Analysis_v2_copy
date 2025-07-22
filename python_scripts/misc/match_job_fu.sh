@@ -1,4 +1,7 @@
 #!/bin/bash
+#SBATCH -J match_job_fu
+#SBATCH -t 06:00:00
+#SBATCH --mail-type=ALL
 
 # Change to the working directory
 cd /home/msg74/sample_matching
