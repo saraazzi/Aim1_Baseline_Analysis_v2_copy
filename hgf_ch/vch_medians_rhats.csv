@@ -1,0 +1,466 @@
+record_id,parameter,rhat,median
+101,"parameters[""action_precision""]",1.0021719017192614,3.2565472593086753
+101,"parameters[""prior_posterior_weight""]",1.0026889562645394,0.2346491961635693
+101,"parameters[(""xprob"", ""volatility"")]",1.00452270241647,-4.907512527260293
+1014,"parameters[""action_precision""]",1.0007936742477979,4.946720265720046
+1014,"parameters[""prior_posterior_weight""]",1.001312665805168,0.4324369031702331
+1014,"parameters[(""xprob"", ""volatility"")]",1.00091181231798,-4.48389103758581
+1025,"parameters[""action_precision""]",1.0017374241637511,4.6312850568177435
+1025,"parameters[""prior_posterior_weight""]",1.002308748447684,0.09920744686795871
+1025,"parameters[(""xprob"", ""volatility"")]",1.000757904347152,-4.331099786018801
+1037,"parameters[""action_precision""]",1.0025464929783525,4.446076590008699
+1037,"parameters[""prior_posterior_weight""]",1.001123543893925,0.0332325535319713
+1037,"parameters[(""xprob"", ""volatility"")]",1.0010414459052146,-5.080823169426981
+1048,"parameters[""action_precision""]",1.0011921032882953,5.1929908531675775
+1048,"parameters[""prior_posterior_weight""]",1.0019890429925205,0.3811823662457166
+1048,"parameters[(""xprob"", ""volatility"")]",1.0008732776406302,-3.838211442462898
+105,"parameters[""action_precision""]",1.0033252684668335,4.317626640631962
+105,"parameters[""prior_posterior_weight""]",1.00109447601353,0.07459581104367549
+105,"parameters[(""xprob"", ""volatility"")]",1.0050776230534377,-4.863620124348348
+1054,"parameters[""action_precision""]",1.002179593315018,2.723038831262165
+1054,"parameters[""prior_posterior_weight""]",1.0024408133795766,0.7401122016185786
+1054,"parameters[(""xprob"", ""volatility"")]",1.00229455785621,-3.5942712221734174
+107,"parameters[""action_precision""]",1.0022867500516675,4.5908019407077685
+107,"parameters[""prior_posterior_weight""]",1.0044574405554192,0.10049646327586945
+107,"parameters[(""xprob"", ""volatility"")]",1.0028652207060662,-5.229434934570228
+1076,"parameters[""action_precision""]",1.0042448669784285,3.480701944982933
+1076,"parameters[""prior_posterior_weight""]",1.0033314999730047,0.4204311142406171
+1076,"parameters[(""xprob"", ""volatility"")]",1.0016170936739623,-3.8860328787420366
+1079,"parameters[""action_precision""]",1.0010909019057526,4.689526162437565
+1079,"parameters[""prior_posterior_weight""]",1.0008571098859642,0.7542161890586175
+1079,"parameters[(""xprob"", ""volatility"")]",1.0004621029531693,-2.5118745942584053
+108,"parameters[""action_precision""]",1.0040052511374786,4.285657164167635
+108,"parameters[""prior_posterior_weight""]",1.0028932510241955,0.1870969359401354
+108,"parameters[(""xprob"", ""volatility"")]",1.0042083189945095,-4.413169429450127
+1088,"parameters[""action_precision""]",1.0009309823388748,5.37779087407907
+1088,"parameters[""prior_posterior_weight""]",1.0017113377546678,2.082212975239765
+1088,"parameters[(""xprob"", ""volatility"")]",1.0012990646053417,-3.003535182390277
+1094,"parameters[""action_precision""]",1.0035304521590995,5.42673584880175
+1094,"parameters[""prior_posterior_weight""]",1.0052039144491538,0.2051883295445582
+1094,"parameters[(""xprob"", ""volatility"")]",1.0058402776014144,-4.566815203501141
+111,"parameters[""action_precision""]",1.0017399059757675,5.008349191611445
+111,"parameters[""prior_posterior_weight""]",1.0008224389271934,0.27133551526629474
+111,"parameters[(""xprob"", ""volatility"")]",1.0062978460839787,-6.003220304961934
+1114,"parameters[""action_precision""]",1.0004803771926523,4.373917341684564
+1114,"parameters[""prior_posterior_weight""]",1.0011499910856416,0.12811649171116266
+1114,"parameters[(""xprob"", ""volatility"")]",1.002697275898345,-5.5897690392260655
+1118,"parameters[""action_precision""]",1.000183565647229,2.8782659515482627
+1118,"parameters[""prior_posterior_weight""]",1.0011735378571516,0.1026339059700663
+1118,"parameters[(""xprob"", ""volatility"")]",1.0025219904325309,-5.151873738305486
+1123,"parameters[""action_precision""]",1.002660177005,4.8413066358715895
+1123,"parameters[""prior_posterior_weight""]",1.0031567673155095,0.2254381213532424
+1123,"parameters[(""xprob"", ""volatility"")]",1.0015012557602074,-5.765989328505123
+1128,"parameters[""action_precision""]",1.0033283471396186,4.464606063935124
+1128,"parameters[""prior_posterior_weight""]",1.0011358465589735,0.040999066705932494
+1128,"parameters[(""xprob"", ""volatility"")]",1.001681413071989,-5.2695067857106785
+1129,"parameters[""action_precision""]",1.0008047435022813,4.711996130886176
+1129,"parameters[""prior_posterior_weight""]",1.0022947943371556,0.0396274835855988
+1129,"parameters[(""xprob"", ""volatility"")]",1.0025922819480184,-5.301039234017935
+1130,"parameters[""action_precision""]",1.002122669891964,5.1904857079151245
+1130,"parameters[""prior_posterior_weight""]",1.0000133664004152,0.8882336734895129
+1130,"parameters[(""xprob"", ""volatility"")]",1.0016761863271615,-3.2120207832256025
+114,"parameters[""action_precision""]",1.0031347415504068,3.2784972606516747
+114,"parameters[""prior_posterior_weight""]",1.0030030520593818,0.10583189610164831
+114,"parameters[(""xprob"", ""volatility"")]",0.9998706047508876,-4.912434348339195
+116,"parameters[""action_precision""]",1.0024716720913673,4.4094919804684345
+116,"parameters[""prior_posterior_weight""]",1.0020140897920522,0.20784829380815156
+116,"parameters[(""xprob"", ""volatility"")]",1.0008951657008889,-5.301999098110899
+117,"parameters[""action_precision""]",0.9999856309461956,3.578652641337448
+117,"parameters[""prior_posterior_weight""]",1.0016803449921547,0.7554390282802739
+117,"parameters[(""xprob"", ""volatility"")]",1.004890673995299,-3.660184526778904
+119,"parameters[""action_precision""]",1.0016390347051056,4.921469515062186
+119,"parameters[""prior_posterior_weight""]",1.0000682980343223,0.7279332275528894
+119,"parameters[(""xprob"", ""volatility"")]",1.003348001052997,-2.2311322468773307
+1197,"parameters[""action_precision""]",1.0013291430055498,4.820874112574435
+1197,"parameters[""prior_posterior_weight""]",1.0004349663201841,1.0301917361946937
+1197,"parameters[(""xprob"", ""volatility"")]",1.0006948048833064,-1.8576810909408756
+120,"parameters[""action_precision""]",0.9999333462390849,3.9894727461682313
+120,"parameters[""prior_posterior_weight""]",1.0013190617509686,0.8803872962478745
+120,"parameters[(""xprob"", ""volatility"")]",1.0017366492934967,-3.7691914208960453
+1206,"parameters[""action_precision""]",1.0028576888494147,5.919465385430707
+1206,"parameters[""prior_posterior_weight""]",1.0039794505793664,0.15900487138062863
+1206,"parameters[(""xprob"", ""volatility"")]",1.0026863003780744,-6.070908607114772
+121,"parameters[""action_precision""]",0.9994136351647048,5.5825099915433185
+121,"parameters[""prior_posterior_weight""]",1.0000516040712524,0.1153612051436393
+121,"parameters[(""xprob"", ""volatility"")]",1.0002095850699653,-5.504918995384335
+122,"parameters[""action_precision""]",1.003520521875851,3.679225198148713
+122,"parameters[""prior_posterior_weight""]",1.0033123116273688,0.151603493984164
+122,"parameters[(""xprob"", ""volatility"")]",1.0023427674117114,-5.381031713372249
+123,"parameters[""action_precision""]",1.0013616640016012,5.097561811393771
+123,"parameters[""prior_posterior_weight""]",1.0012263712983613,1.1909591307329923
+123,"parameters[(""xprob"", ""volatility"")]",1.0030726676947554,-2.059939053358299
+1236,"parameters[""action_precision""]",0.9999775179343494,5.020274606156136
+1236,"parameters[""prior_posterior_weight""]",1.0001154164912656,0.7910239380275681
+1236,"parameters[(""xprob"", ""volatility"")]",1.0006937401815585,-2.3935120511418857
+1239,"parameters[""action_precision""]",1.0006892069060105,5.091020031752465
+1239,"parameters[""prior_posterior_weight""]",1.0017927429093205,0.043507100799132656
+1239,"parameters[(""xprob"", ""volatility"")]",1.0021337196566198,-5.089940536830702
+1240,"parameters[""action_precision""]",1.0003731264640494,4.244026743259419
+1240,"parameters[""prior_posterior_weight""]",1.0004561653268755,0.0721389869223192
+1240,"parameters[(""xprob"", ""volatility"")]",1.0017589015859267,-5.094893895159922
+1259,"parameters[""action_precision""]",1.0005189065076672,4.7335582280492625
+1259,"parameters[""prior_posterior_weight""]",1.0007151990767948,0.35495814494835154
+1259,"parameters[(""xprob"", ""volatility"")]",1.0016400073617209,-3.8608290384100536
+1269,"parameters[""action_precision""]",1.0022373302281125,3.747204659882549
+1269,"parameters[""prior_posterior_weight""]",1.00141864466146,0.2785720597354011
+1269,"parameters[(""xprob"", ""volatility"")]",1.003030420891967,-4.673028921210923
+128,"parameters[""action_precision""]",1.004791455363481,3.7804649062484628
+128,"parameters[""prior_posterior_weight""]",1.0077518931127478,0.24278786571615119
+128,"parameters[(""xprob"", ""volatility"")]",1.0009819387419303,-4.67541935546102
+129,"parameters[""action_precision""]",1.001470144903202,4.922240906780527
+129,"parameters[""prior_posterior_weight""]",1.0026071903652747,0.5025235657160528
+129,"parameters[(""xprob"", ""volatility"")]",1.0008994947727796,-6.503334469714607
+1291,"parameters[""action_precision""]",1.0005580575407655,5.605372776130281
+1291,"parameters[""prior_posterior_weight""]",1.000745947766237,0.5465037508424543
+1291,"parameters[(""xprob"", ""volatility"")]",1.0019811270637549,-4.054842107005307
+1294,"parameters[""action_precision""]",1.0030243496872373,2.9651685338874545
+1294,"parameters[""prior_posterior_weight""]",1.0017669818075712,0.10899747932012135
+1294,"parameters[(""xprob"", ""volatility"")]",1.0011101575958818,-5.267470959236341
+1307,"parameters[""action_precision""]",1.0008125528980154,4.6389744455334085
+1307,"parameters[""prior_posterior_weight""]",1.0009463324961738,0.1151433665534134
+1307,"parameters[(""xprob"", ""volatility"")]",1.0015163518831536,-5.312200268291852
+132,"parameters[""action_precision""]",1.0031160199407123,3.3967730105043685
+132,"parameters[""prior_posterior_weight""]",1.003694587929141,0.06315188674881164
+132,"parameters[(""xprob"", ""volatility"")]",1.000850916039425,-5.088380362323305
+135,"parameters[""action_precision""]",1.000841253579147,5.439602519437649
+135,"parameters[""prior_posterior_weight""]",1.0011397154649349,0.05839156272618075
+135,"parameters[(""xprob"", ""volatility"")]",1.000022733932879,-5.347747742579093
+1350,"parameters[""action_precision""]",1.0021333330072462,3.0156308572579835
+1350,"parameters[""prior_posterior_weight""]",1.00265337587214,0.12445101102037451
+1350,"parameters[(""xprob"", ""volatility"")]",1.00153139346605,-5.015933804256502
+1360,"parameters[""action_precision""]",1.0019489669858481,3.158530957302157
+1360,"parameters[""prior_posterior_weight""]",1.0020085271186436,0.34814549328390204
+1360,"parameters[(""xprob"", ""volatility"")]",1.003042810134409,-4.323142924693583
+137,"parameters[""action_precision""]",1.0005560857972757,3.4612798569031495
+137,"parameters[""prior_posterior_weight""]",1.0007450014641899,0.42276496486055026
+137,"parameters[(""xprob"", ""volatility"")]",1.0004212441789322,-5.192284389236059
+141,"parameters[""action_precision""]",1.001696831194111,4.047688806428413
+141,"parameters[""prior_posterior_weight""]",1.0017481601687959,1.5812378607922088
+141,"parameters[(""xprob"", ""volatility"")]",1.0010360958575895,-1.1719359578292678
+1412,"parameters[""action_precision""]",1.0015820144197836,3.4712410523739106
+1412,"parameters[""prior_posterior_weight""]",1.003968245316243,0.9489951296393853
+1412,"parameters[(""xprob"", ""volatility"")]",1.0051292791603528,-5.627927820269331
+1459,"parameters[""action_precision""]",1.0008968372601572,3.8718475730470825
+1459,"parameters[""prior_posterior_weight""]",1.0021364558046142,0.4006022235902441
+1459,"parameters[(""xprob"", ""volatility"")]",1.0006244848701298,-4.648021077321852
+1488,"parameters[""action_precision""]",1.0023195926883353,5.37888059304742
+1488,"parameters[""prior_posterior_weight""]",1.0011595883617734,0.0771528423450786
+1488,"parameters[(""xprob"", ""volatility"")]",1.0018312322141465,-4.921843949647457
+149,"parameters[""action_precision""]",1.0029846634080746,3.8421963489995363
+149,"parameters[""prior_posterior_weight""]",1.0019572035887214,0.05420527015404815
+149,"parameters[(""xprob"", ""volatility"")]",1.0003358834336609,-5.246696697692888
+1499,"parameters[""action_precision""]",1.0034863769369187,3.725242558937249
+1499,"parameters[""prior_posterior_weight""]",1.004747535179784,0.2389115936485579
+1499,"parameters[(""xprob"", ""volatility"")]",1.001032509945859,-4.736291064761462
+150,"parameters[""action_precision""]",1.0022446606572855,5.34162692890582
+150,"parameters[""prior_posterior_weight""]",1.000832640037011,0.7472507393639893
+150,"parameters[(""xprob"", ""volatility"")]",0.9996928438565981,-2.756660237898748
+151,"parameters[""action_precision""]",1.0034929584281727,4.739562181224878
+151,"parameters[""prior_posterior_weight""]",1.0025241378783956,0.47555023496660853
+151,"parameters[(""xprob"", ""volatility"")]",1.001978102316961,-2.8408002701113504
+1521,"parameters[""action_precision""]",1.0024293816754284,2.135681418899063
+1521,"parameters[""prior_posterior_weight""]",1.0008806962039438,1.0512328610572232
+1521,"parameters[(""xprob"", ""volatility"")]",1.00289593990989,-4.812820551655783
+1524,"parameters[""action_precision""]",1.0030014481728535,4.310979937041813
+1524,"parameters[""prior_posterior_weight""]",1.000639292539623,0.1481426787912234
+1524,"parameters[(""xprob"", ""volatility"")]",1.002577749609772,-4.5502284872425385
+153,"parameters[""action_precision""]",1.0011492814830092,2.942084348814575
+153,"parameters[""prior_posterior_weight""]",1.001857229857454,1.3701674853992833
+153,"parameters[(""xprob"", ""volatility"")]",1.000039004643589,-2.0909911250760125
+1567,"parameters[""action_precision""]",1.002301591527517,3.478089639546186
+1567,"parameters[""prior_posterior_weight""]",1.0019105444914593,0.06837407223278685
+1567,"parameters[(""xprob"", ""volatility"")]",1.0028660752194405,-5.017855360461251
+1574,"parameters[""action_precision""]",1.0022060057181923,3.937115668268662
+1574,"parameters[""prior_posterior_weight""]",1.0004662827601598,0.3214849132284073
+1574,"parameters[(""xprob"", ""volatility"")]",1.001008228036332,-4.924271901606927
+158,"parameters[""action_precision""]",1.0017439961960706,3.610406492658697
+158,"parameters[""prior_posterior_weight""]",1.0018382731655329,0.3663691706462229
+158,"parameters[(""xprob"", ""volatility"")]",0.9998553795194262,-3.9744196749809637
+1585,"parameters[""action_precision""]",0.9997379556895198,5.936547834109355
+1585,"parameters[""prior_posterior_weight""]",1.0003621856716094,0.48993713388230165
+1585,"parameters[(""xprob"", ""volatility"")]",1.0016035525431894,-3.608564084131011
+1588,"parameters[""action_precision""]",1.00023120848671,5.61065148647014
+1588,"parameters[""prior_posterior_weight""]",0.9997782286922478,0.6272581939801061
+1588,"parameters[(""xprob"", ""volatility"")]",1.0011022490433974,-2.6134490722314876
+159,"parameters[""action_precision""]",1.0007985305031442,4.329278556230772
+159,"parameters[""prior_posterior_weight""]",1.000202159636955,0.9745846935005762
+159,"parameters[(""xprob"", ""volatility"")]",1.000317291987515,-6.4195736295192525
+162,"parameters[""action_precision""]",1.0007929130729616,4.465895779969491
+162,"parameters[""prior_posterior_weight""]",1.0005372298405466,0.04795379657514605
+162,"parameters[(""xprob"", ""volatility"")]",1.0006391282459042,-5.0910786239095716
+1624,"parameters[""action_precision""]",1.0014698283486438,5.313779341963119
+1624,"parameters[""prior_posterior_weight""]",1.0036400344472456,0.038350504730452
+1624,"parameters[(""xprob"", ""volatility"")]",1.0016524682345076,-5.112704547859789
+164,"parameters[""action_precision""]",1.0011365014472906,4.556722248356371
+164,"parameters[""prior_posterior_weight""]",1.0009441082625987,0.1718204821764922
+164,"parameters[(""xprob"", ""volatility"")]",1.0026403604508232,-5.042208021244009
+165,"parameters[""action_precision""]",1.000825854665617,4.1937083162046775
+165,"parameters[""prior_posterior_weight""]",1.00015654484139,1.4265365254494269
+165,"parameters[(""xprob"", ""volatility"")]",0.9995791513902021,-2.9963557111438455
+166,"parameters[""action_precision""]",1.0016481491168947,4.886999701770581
+166,"parameters[""prior_posterior_weight""]",1.0021459978603287,0.37745475583601695
+166,"parameters[(""xprob"", ""volatility"")]",1.0028859892894906,-3.8139553154550043
+1679,"parameters[""action_precision""]",1.0028536314762875,4.489771392082405
+1679,"parameters[""prior_posterior_weight""]",1.0036247807947958,0.2791841788198285
+1679,"parameters[(""xprob"", ""volatility"")]",1.0020006177977936,-3.495137010168974
+168,"parameters[""action_precision""]",1.0041007744127939,2.9598966726494416
+168,"parameters[""prior_posterior_weight""]",1.0039871438815096,0.7098360372485071
+168,"parameters[(""xprob"", ""volatility"")]",1.000300011503495,-4.15910088827256
+169,"parameters[""action_precision""]",1.0010494774919911,5.0619745729702945
+169,"parameters[""prior_posterior_weight""]",1.001657997367287,0.05655970299496105
+169,"parameters[(""xprob"", ""volatility"")]",1.0021005774946785,-4.888093045449721
+172,"parameters[""action_precision""]",1.0003641947936126,4.929866039084798
+172,"parameters[""prior_posterior_weight""]",1.0021862615568968,0.0466988404889278
+172,"parameters[(""xprob"", ""volatility"")]",1.0019187365248503,-5.356957991481757
+173,"parameters[""action_precision""]",1.0020940366425053,3.1824992473820854
+173,"parameters[""prior_posterior_weight""]",1.0035367709454084,0.3756803239947265
+173,"parameters[(""xprob"", ""volatility"")]",1.00069539397522,-4.720089701089661
+174,"parameters[""action_precision""]",1.002766215460654,3.5442051813867987
+174,"parameters[""prior_posterior_weight""]",1.0036743891295155,0.2804391442106807
+174,"parameters[(""xprob"", ""volatility"")]",1.0019582387941117,-4.582562857324572
+176,"parameters[""action_precision""]",1.0006900708237785,4.254487136480606
+176,"parameters[""prior_posterior_weight""]",1.0018521285460642,0.07004658049191505
+176,"parameters[(""xprob"", ""volatility"")]",1.0012464276478956,-5.181898034717406
+186,"parameters[""action_precision""]",1.001732208688262,4.128327929581323
+186,"parameters[""prior_posterior_weight""]",1.002007803817959,0.10185085860089715
+186,"parameters[(""xprob"", ""volatility"")]",1.0019077698682526,-5.4508885622060586
+187,"parameters[""action_precision""]",1.0049547201068671,2.759436846433479
+187,"parameters[""prior_posterior_weight""]",1.003724432752009,0.1508348367438485
+187,"parameters[(""xprob"", ""volatility"")]",1.0012162731875538,-4.954241433140531
+203,"parameters[""action_precision""]",1.0000096998423686,3.998379320690903
+203,"parameters[""prior_posterior_weight""]",1.0003626435276916,0.10464186275465079
+203,"parameters[(""xprob"", ""volatility"")]",1.0026180151357922,-4.720756386797479
+205,"parameters[""action_precision""]",1.002242366388338,4.519166955877648
+205,"parameters[""prior_posterior_weight""]",1.0028062288499748,0.0394903118981206
+205,"parameters[(""xprob"", ""volatility"")]",1.0005171379290436,-5.0875345216193875
+241,"parameters[""action_precision""]",1.001544101081453,5.061675098834449
+241,"parameters[""prior_posterior_weight""]",1.0002374858573952,0.89806411097225
+241,"parameters[(""xprob"", ""volatility"")]",1.0008762562687488,-2.273138474784874
+248,"parameters[""action_precision""]",1.0041306133217076,4.712118390092328
+248,"parameters[""prior_posterior_weight""]",1.0034107311167688,0.4376129990082541
+248,"parameters[(""xprob"", ""volatility"")]",1.0025710557076104,-3.3218037332991726
+250,"parameters[""action_precision""]",1.0016895005422408,4.387326448348027
+250,"parameters[""prior_posterior_weight""]",1.002502721113663,1.1190492470001048
+250,"parameters[(""xprob"", ""volatility"")]",1.0004031678209662,-2.9658639460539487
+252,"parameters[""action_precision""]",1.0005431641340585,5.193145753142946
+252,"parameters[""prior_posterior_weight""]",0.999866179908235,2.140763126509027
+252,"parameters[(""xprob"", ""volatility"")]",1.0001340183072667,-2.1479373611854147
+254,"parameters[""action_precision""]",1.0017687033640734,4.1601842472964226
+254,"parameters[""prior_posterior_weight""]",1.0013256492657987,0.0594876209796322
+254,"parameters[(""xprob"", ""volatility"")]",1.0016482935616902,-5.026726177956675
+266,"parameters[""action_precision""]",1.0009310343954894,4.714515050767604
+266,"parameters[""prior_posterior_weight""]",1.0020727987169207,0.12725713670513145
+266,"parameters[(""xprob"", ""volatility"")]",1.0008270899260776,-4.553451319275096
+300,"parameters[""action_precision""]",1.0017258076220779,4.1878095863889735
+300,"parameters[""prior_posterior_weight""]",1.0031902812049434,0.14170046760973454
+300,"parameters[(""xprob"", ""volatility"")]",1.001731689546282,-4.971096248006342
+318,"parameters[""action_precision""]",1.0014488728044466,3.573253480761707
+318,"parameters[""prior_posterior_weight""]",1.0006108320391542,2.5256118669674743
+318,"parameters[(""xprob"", ""volatility"")]",1.0018478486070275,-2.6324154334809933
+324,"parameters[""action_precision""]",1.0008808539096266,4.272494644642949
+324,"parameters[""prior_posterior_weight""]",1.0004721472874445,0.3513720540016243
+324,"parameters[(""xprob"", ""volatility"")]",1.0019804521892004,-4.506558988303599
+335,"parameters[""action_precision""]",0.9999869123203812,4.559704135150296
+335,"parameters[""prior_posterior_weight""]",1.00008659501996,1.085654032712713
+335,"parameters[(""xprob"", ""volatility"")]",1.002057144015907,-2.042983939262614
+348,"parameters[""action_precision""]",1.002967542214709,4.862502036803921
+348,"parameters[""prior_posterior_weight""]",1.0034355348015094,0.4629395942730046
+348,"parameters[(""xprob"", ""volatility"")]",1.00076348026916,-2.255122091871587
+367,"parameters[""action_precision""]",1.0019533434147716,5.403152021259617
+367,"parameters[""prior_posterior_weight""]",1.000864497412765,0.5749138304887258
+367,"parameters[(""xprob"", ""volatility"")]",1.0027274966934703,-1.4422440178414846
+369,"parameters[""action_precision""]",1.0010736415921138,4.713852482129303
+369,"parameters[""prior_posterior_weight""]",1.0008258168285822,0.08688161173089806
+369,"parameters[(""xprob"", ""volatility"")]",1.0107504853376494,-5.282416412420548
+380,"parameters[""action_precision""]",1.005091276886273,3.8875852421057377
+380,"parameters[""prior_posterior_weight""]",1.0050449468779576,0.09917920378787101
+380,"parameters[(""xprob"", ""volatility"")]",1.0024555294305697,-5.540814696109141
+390,"parameters[""action_precision""]",1.0006901931590748,5.1108792655913735
+390,"parameters[""prior_posterior_weight""]",1.0012213675683812,0.29072077137769237
+390,"parameters[(""xprob"", ""volatility"")]",1.000051476853033,-4.258097578424824
+398,"parameters[""action_precision""]",1.00010628671073,5.135569882748413
+398,"parameters[""prior_posterior_weight""]",1.0001167387365726,1.2049620998932475
+398,"parameters[(""xprob"", ""volatility"")]",1.002660738812683,-4.097737112662627
+401,"parameters[""action_precision""]",1.0010783468744437,4.052725122900689
+401,"parameters[""prior_posterior_weight""]",0.9999603039317446,0.0842685719817424
+401,"parameters[(""xprob"", ""volatility"")]",1.002164719183477,-4.847220032509061
+409,"parameters[""action_precision""]",1.0003984991274724,5.0552548077254365
+409,"parameters[""prior_posterior_weight""]",1.001475198843599,0.2184038201624495
+409,"parameters[(""xprob"", ""volatility"")]",1.000718344695715,-4.4973588388690375
+414,"parameters[""action_precision""]",1.000823013416191,4.30171182823185
+414,"parameters[""prior_posterior_weight""]",1.0014969474452224,0.4529809544752617
+414,"parameters[(""xprob"", ""volatility"")]",1.0016871079504859,-4.110162877832252
+415,"parameters[""action_precision""]",1.001931392348678,3.093858545164003
+415,"parameters[""prior_posterior_weight""]",1.0026894792156251,0.21450164250777998
+415,"parameters[(""xprob"", ""volatility"")]",1.001011791275134,-4.592460538670554
+429,"parameters[""action_precision""]",1.001830799603429,4.977096518260272
+429,"parameters[""prior_posterior_weight""]",1.002372747333076,0.041456210634978105
+429,"parameters[(""xprob"", ""volatility"")]",1.0027644425045368,-4.806403916315189
+434,"parameters[""action_precision""]",1.0014078722860944,5.010454646697738
+434,"parameters[""prior_posterior_weight""]",1.0008858635654472,0.7275921227441986
+434,"parameters[(""xprob"", ""volatility"")]",1.0015162875105128,-3.338144487119343
+445,"parameters[""action_precision""]",1.0021249667491023,5.553448590587491
+445,"parameters[""prior_posterior_weight""]",1.0004484392158675,1.006769995529992
+445,"parameters[(""xprob"", ""volatility"")]",1.0018262701225127,-2.3422712704950968
+449,"parameters[""action_precision""]",1.0003636958715902,3.457441216821226
+449,"parameters[""prior_posterior_weight""]",1.0011461173346312,0.06618108893718645
+449,"parameters[(""xprob"", ""volatility"")]",1.0010457162959152,-5.212012680538491
+459,"parameters[""action_precision""]",1.0009550126874591,4.103801760371011
+459,"parameters[""prior_posterior_weight""]",1.001057310182173,0.47132048491480383
+459,"parameters[(""xprob"", ""volatility"")]",1.0010155016933493,-4.313713646423827
+465,"parameters[""action_precision""]",0.9999484165389417,5.559498678433277
+465,"parameters[""prior_posterior_weight""]",1.0018881277136118,0.6310820756467066
+465,"parameters[(""xprob"", ""volatility"")]",1.0010365354866213,-5.151932999843925
+516,"parameters[""action_precision""]",1.0024697215845237,4.450144844062593
+516,"parameters[""prior_posterior_weight""]",1.0023562596658657,1.0786615537017639
+516,"parameters[(""xprob"", ""volatility"")]",1.0008804830509397,-2.779628169852214
+518,"parameters[""action_precision""]",1.0013454900559589,4.567114541440295
+518,"parameters[""prior_posterior_weight""]",1.0018568347838994,0.7330052851215898
+518,"parameters[(""xprob"", ""volatility"")]",1.0010543834238814,-2.428891195374433
+525,"parameters[""action_precision""]",1.0009252703313265,3.6593297737882424
+525,"parameters[""prior_posterior_weight""]",1.0006005209457216,0.07290161393794284
+525,"parameters[(""xprob"", ""volatility"")]",1.0009698357660417,-5.1742889248051815
+551,"parameters[""action_precision""]",1.001163415996072,5.075456241957367
+551,"parameters[""prior_posterior_weight""]",1.001441248404075,0.13336976852394328
+551,"parameters[(""xprob"", ""volatility"")]",1.00191324581483,-4.768147803637708
+586,"parameters[""action_precision""]",1.0005872114920187,3.8773267060757446
+586,"parameters[""prior_posterior_weight""]",1.0020173780630892,0.11825566490731501
+586,"parameters[(""xprob"", ""volatility"")]",1.0009169936604454,-4.988770733894039
+587,"parameters[""action_precision""]",1.001734523038854,3.9801590556197013
+587,"parameters[""prior_posterior_weight""]",1.0016790683271732,0.7259792529291079
+587,"parameters[(""xprob"", ""volatility"")]",1.0004856767750119,-2.2538831089997595
+595,"parameters[""action_precision""]",0.9997016255658664,4.352640012527429
+595,"parameters[""prior_posterior_weight""]",1.001192867621724,0.05348857241579115
+595,"parameters[(""xprob"", ""volatility"")]",1.0028349114549722,-4.976475468640125
+598,"parameters[""action_precision""]",1.0042061131252622,4.625322589110234
+598,"parameters[""prior_posterior_weight""]",1.004317002666046,0.1987457448832659
+598,"parameters[(""xprob"", ""volatility"")]",1.0044942285544314,-4.022705937570768
+60,"parameters[""action_precision""]",1.002225011328712,4.36762107790615
+60,"parameters[""prior_posterior_weight""]",1.001208128115113,0.6270574505131865
+60,"parameters[(""xprob"", ""volatility"")]",1.0005018120737996,-3.1256889388155287
+61,"parameters[""action_precision""]",1.0018690071965448,6.13474734637067
+61,"parameters[""prior_posterior_weight""]",1.0013793973045166,0.5041634571362938
+61,"parameters[(""xprob"", ""volatility"")]",1.000595860301047,-7.189818757990027
+612,"parameters[""action_precision""]",1.0023260585782492,4.444788412559011
+612,"parameters[""prior_posterior_weight""]",1.001751361984526,0.23474439025502186
+612,"parameters[(""xprob"", ""volatility"")]",1.0016053831433303,-4.160987572971338
+631,"parameters[""action_precision""]",1.0075977747072742,3.159343773634626
+631,"parameters[""prior_posterior_weight""]",1.00688826701928,0.1241565702481618
+631,"parameters[(""xprob"", ""volatility"")]",1.003423157796149,-5.0570888300914945
+64,"parameters[""action_precision""]",1.000738209920139,5.473608724857431
+64,"parameters[""prior_posterior_weight""]",1.0032470369963353,0.38000826299292156
+64,"parameters[(""xprob"", ""volatility"")]",1.001730141281904,-3.9631078157287267
+644,"parameters[""action_precision""]",1.0008826754212043,4.299875658594092
+644,"parameters[""prior_posterior_weight""]",1.0007501080358854,0.714880361717499
+644,"parameters[(""xprob"", ""volatility"")]",1.0022616180749953,-5.85363306757754
+649,"parameters[""action_precision""]",0.9999483273036107,5.631684041411859
+649,"parameters[""prior_posterior_weight""]",1.0011957418783388,0.9532474531387614
+649,"parameters[(""xprob"", ""volatility"")]",1.0008240296983681,-5.433988922294093
+71,"parameters[""action_precision""]",1.003484900850215,3.703374269538638
+71,"parameters[""prior_posterior_weight""]",1.0040230963517844,0.17465044314371536
+71,"parameters[(""xprob"", ""volatility"")]",1.0072296459467256,-4.385280438524075
+723,"parameters[""action_precision""]",1.0015318303352407,5.76012918263269
+723,"parameters[""prior_posterior_weight""]",1.0011903618962406,0.30735610501732746
+723,"parameters[(""xprob"", ""volatility"")]",1.0023743141501957,-5.977416831574333
+746,"parameters[""action_precision""]",1.001688757302973,5.082144260101234
+746,"parameters[""prior_posterior_weight""]",1.0013140004170145,0.43784144050943413
+746,"parameters[(""xprob"", ""volatility"")]",1.0017464839423462,-2.7152554697431013
+75,"parameters[""action_precision""]",1.0000845147626758,4.548747099197277
+75,"parameters[""prior_posterior_weight""]",1.0013639503602623,0.7446567881299768
+75,"parameters[(""xprob"", ""volatility"")]",1.000420014450356,-3.118003105006988
+76,"parameters[""action_precision""]",1.0025225052853264,5.329409919176269
+76,"parameters[""prior_posterior_weight""]",1.0008388135364124,0.40155565732452975
+76,"parameters[(""xprob"", ""volatility"")]",1.0015557326745712,-4.414460501959604
+77,"parameters[""action_precision""]",1.0039913553927486,3.915067156469993
+77,"parameters[""prior_posterior_weight""]",1.0021584158629628,0.0637016860798445
+77,"parameters[(""xprob"", ""volatility"")]",1.0009343831056972,-5.308470311351945
+777,"parameters[""action_precision""]",1.0026365553486165,3.2416373391386886
+777,"parameters[""prior_posterior_weight""]",1.002268501338916,0.12041936070577736
+777,"parameters[(""xprob"", ""volatility"")]",1.0011956564363582,-5.090611869490674
+779,"parameters[""action_precision""]",1.0014766318837347,4.589817354141285
+779,"parameters[""prior_posterior_weight""]",1.0010347926059442,0.9594711082732632
+779,"parameters[(""xprob"", ""volatility"")]",1.000954243403692,-3.681215383717054
+790,"parameters[""action_precision""]",1.0028870507723473,4.4405501886282845
+790,"parameters[""prior_posterior_weight""]",1.001456188957665,0.14545298558139652
+790,"parameters[(""xprob"", ""volatility"")]",1.0025680644951787,-5.2468115020662465
+802,"parameters[""action_precision""]",1.000250283847262,4.030517872565951
+802,"parameters[""prior_posterior_weight""]",1.0030398306974195,0.8913275986617114
+802,"parameters[(""xprob"", ""volatility"")]",1.0005630762222437,-2.3875449842355834
+804,"parameters[""action_precision""]",1.001295948441332,4.0661540520787005
+804,"parameters[""prior_posterior_weight""]",1.0015601654809265,0.6356533322858762
+804,"parameters[(""xprob"", ""volatility"")]",1.0028575929476096,-3.0071009544563303
+808,"parameters[""action_precision""]",1.000496573238424,4.373857606659536
+808,"parameters[""prior_posterior_weight""]",1.0004381196166932,0.6038825286763233
+808,"parameters[(""xprob"", ""volatility"")]",1.0001618634941247,-4.426789283728948
+811,"parameters[""action_precision""]",1.0033402495158101,5.247068740748757
+811,"parameters[""prior_posterior_weight""]",1.001772200858902,0.0411197628269312
+811,"parameters[(""xprob"", ""volatility"")]",1.001063109277918,-5.333508211145075
+83,"parameters[""action_precision""]",1.0024178094810055,3.931996501931732
+83,"parameters[""prior_posterior_weight""]",1.0025615222418955,1.1201690270268083
+83,"parameters[(""xprob"", ""volatility"")]",1.0000908694465698,-3.7915976956434134
+84,"parameters[""action_precision""]",1.0015350874591895,4.573569351929304
+84,"parameters[""prior_posterior_weight""]",1.0017127292881043,0.3014305489170219
+84,"parameters[(""xprob"", ""volatility"")]",1.001697206810056,-4.500841864754056
+86,"parameters[""action_precision""]",1.0069254134233694,4.634558397158954
+86,"parameters[""prior_posterior_weight""]",1.0040588798859558,0.40563746322382915
+86,"parameters[(""xprob"", ""volatility"")]",1.0010179040189273,-6.3237463624592625
+863,"parameters[""action_precision""]",1.0035794065110526,3.587901381154411
+863,"parameters[""prior_posterior_weight""]",1.0041978728164607,0.1442081753381605
+863,"parameters[(""xprob"", ""volatility"")]",1.0032652256705281,-5.422107039506553
+871,"parameters[""action_precision""]",1.0010784618349196,2.1288109586519934
+871,"parameters[""prior_posterior_weight""]",1.0014015320490177,2.417667549925463
+871,"parameters[(""xprob"", ""volatility"")]",1.0010277927641664,-4.237885624240618
+89,"parameters[""action_precision""]",1.0022609803258395,3.5895912143211097
+89,"parameters[""prior_posterior_weight""]",1.0026150762225254,0.13175838782944016
+89,"parameters[(""xprob"", ""volatility"")]",1.0026656750074712,-4.430306956204472
+90,"parameters[""action_precision""]",1.0025784645099993,4.778150572398575
+90,"parameters[""prior_posterior_weight""]",1.0030668608412678,0.40555730486558084
+90,"parameters[(""xprob"", ""volatility"")]",1.003433889365325,-6.515800542368034
+901,"parameters[""action_precision""]",1.001693427734471,4.856395242487618
+901,"parameters[""prior_posterior_weight""]",1.0017265189890336,0.4092689034981333
+901,"parameters[(""xprob"", ""volatility"")]",1.000821309168239,-2.7244481244046277
+91,"parameters[""action_precision""]",1.0014757037061564,4.852234855435154
+91,"parameters[""prior_posterior_weight""]",1.0016350628967576,0.6775691103105506
+91,"parameters[(""xprob"", ""volatility"")]",1.0017981863050245,-3.238695078513419
+912,"parameters[""action_precision""]",1.0026705401647806,4.264256679323965
+912,"parameters[""prior_posterior_weight""]",1.001201834363677,0.18229963365381918
+912,"parameters[(""xprob"", ""volatility"")]",1.002692023480923,-5.149428137738136
+916,"parameters[""action_precision""]",1.004586654551952,4.634302745760313
+916,"parameters[""prior_posterior_weight""]",1.0027235773917913,0.2032785102518627
+916,"parameters[(""xprob"", ""volatility"")]",1.0026540087453495,-5.110815934042755
+92,"parameters[""action_precision""]",1.0013465141792393,3.200453004222006
+92,"parameters[""prior_posterior_weight""]",1.001148984380261,0.0675711978971866
+92,"parameters[(""xprob"", ""volatility"")]",1.0029035347519146,-5.163093152161025
+920,"parameters[""action_precision""]",1.0039780634644604,3.4452281383870407
+920,"parameters[""prior_posterior_weight""]",1.0031988559739011,0.0878318906407847
+920,"parameters[(""xprob"", ""volatility"")]",1.0023499616681109,-4.891322840912423
+926,"parameters[""action_precision""]",1.000236031978497,5.255475041379776
+926,"parameters[""prior_posterior_weight""]",1.0013890190866985,0.5899324728573918
+926,"parameters[(""xprob"", ""volatility"")]",1.0012403343434584,-2.9346570017597804
+927,"parameters[""action_precision""]",1.0038757270581418,3.7215647262322404
+927,"parameters[""prior_posterior_weight""]",1.0023378263258058,0.7597551433060916
+927,"parameters[(""xprob"", ""volatility"")]",1.002255876681682,-5.278020379344669
+929,"parameters[""action_precision""]",1.0045523013012645,4.200184363562688
+929,"parameters[""prior_posterior_weight""]",1.004375257741626,0.36559561707829014
+929,"parameters[(""xprob"", ""volatility"")]",1.0000741807148887,-4.647479980277581
+930,"parameters[""action_precision""]",1.000500453972762,4.982670771500383
+930,"parameters[""prior_posterior_weight""]",1.002732970208781,1.0654244888903892
+930,"parameters[(""xprob"", ""volatility"")]",1.0006360960858993,-1.5945716460223749
+937,"parameters[""action_precision""]",1.0034492007101852,3.9796432530386534
+937,"parameters[""prior_posterior_weight""]",1.002562792890684,0.2932074092393244
+937,"parameters[(""xprob"", ""volatility"")]",1.0006679371062728,-5.036585986150687
+938,"parameters[""action_precision""]",1.0012989052443777,5.132908922826538
+938,"parameters[""prior_posterior_weight""]",1.00074789155751,0.5667674516599144
+938,"parameters[(""xprob"", ""volatility"")]",1.0002398241291461,-6.656421541884333
+94,"parameters[""action_precision""]",1.0013075043066026,4.9028592558100605
+94,"parameters[""prior_posterior_weight""]",1.0007562790877302,0.8678135989664792
+94,"parameters[(""xprob"", ""volatility"")]",1.001704052538371,-3.381928427690617
+964,"parameters[""action_precision""]",1.0024262010512002,3.621726773134343
+964,"parameters[""prior_posterior_weight""]",1.0036126283518985,0.05149616945814465
+964,"parameters[(""xprob"", ""volatility"")]",1.0028369367216092,-4.934152702803496
+977,"parameters[""action_precision""]",1.0041941447997702,4.960098739091052
+977,"parameters[""prior_posterior_weight""]",1.002821346669547,0.1114745156914937
+977,"parameters[(""xprob"", ""volatility"")]",1.0007510018006744,-4.448816124600498
+991,"parameters[""action_precision""]",1.0012531827871183,5.336717467510853
+991,"parameters[""prior_posterior_weight""]",1.0016580058291482,0.9027860850587581
+991,"parameters[(""xprob"", ""volatility"")]",0.999814345324347,-2.3075610416654113

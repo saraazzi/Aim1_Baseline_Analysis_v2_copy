@@ -14,6 +14,8 @@ np.random.seed(42)
 # --- LOAD DATA AND DEFINE SUBSET TO DRAW FROM ---
 df = pd.read_csv("./df_final.csv")
 
+df = df.dropna(subset=['task_data_prltask'])  # Ensure we only work with those who have PRL task data since thats what we need for the greedy analysis
+
 
 # --- Get command line arguments ---
 criteria = sys.argv[1] # Grab 2nd argument from command line
