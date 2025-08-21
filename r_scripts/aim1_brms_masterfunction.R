@@ -7,7 +7,10 @@
 ########################   module load dSQ; dsq --job-file ***.TXT NAME HERE*** --mem-per-cpu 4g -t ***MINUTES PER TASK***:00 --mail-type ALL######################## 
 ####################################################################################################################################################################
 ####################################################################################################################################################################
-args = commandArgs(trailingOnly = TRUE)
+
+.libPaths(c("~/R/4.2", .libPaths())) # Allows R to fall back to my personal lib for dependencies mccleary doesnt have
+
+args = commandArgs(trailingOnly = TRUE) # Get all the arguments left in terminal after calling the script
 print(args[9])
 print("Script called!")
 
