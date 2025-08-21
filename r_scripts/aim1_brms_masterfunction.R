@@ -75,10 +75,23 @@ brms_master <- function (settings, dataframe, dv=NA, yes_trials=NA, total_trials
               cores = 4,
               control = list(adapt_delta = 0.9, max_treedepth = 12)) #default adapt_delta is 0.8 and max treedepth is 10. Max tried is 0.995 and 15
   
+  # Define relative paths
+  fit_dir <- file.path("results", "fits")
+  convergence_dir <- file.path("convergence_tests")
+  pp_dir <- file.path("pp_checks")
+  vis_dir <- file.path("results", "visualizations")
+  summary_dir <- file.path("results", "summary_dfs")
+
+  # Create directories if they do not exist
+  dir.create(file.path(settings, covs, fit_dir), recursive = TRUE, showWarnings = FALSE)
+  dir.create(file.path(settings, covs, convergence_dir), recursive = TRUE, showWarnings = FALSE)
+  dir.create(file.path(settings, covs, pp_dir), recursive = TRUE, showWarnings = FALSE)
+  dir.create(file.path(settings, covs, vis_dir), recursive = TRUE, showWarnings = FALSE)
+  dir.create(file.path(settings, covs, summary_dir), recursive = TRUE, showWarnings = FALSE)
+
   print("saving the fit...")
-  
-  save(fit1, file = paste0("/home/msg74/sobp_brms/",settings,"/",covs,"/results/fits/",dv,"_fit.RData"))
-  
+  save(fit1, file = file.path(settings, covs, fit_dir, paste0(dv,"_fit.RData")))
+
   print("nabbing summary...")
   summarized <- summary(fit1)
   
@@ -88,7 +101,7 @@ brms_master <- function (settings, dataframe, dv=NA, yes_trials=NA, total_trials
   convergence_test <- plot(fit1, variable = spvar, regex = TRUE)[[1]]
   
   #Save the convergence test visual
-  ggsave(paste("/home/msg74/sobp_brms/",settings,"/",covs,"/convergence_tests/",dv,"_convergence_plot.png", sep=""),convergence_test, width = 10, height = 8, dpi = 800)
+  ggsave(file.path(settings, covs, convergence_dir, paste0(dv,"_convergence_plot.png")), convergence_test, width = 10, height = 8, dpi = 800)
   
   # # calculate rhat, check if any are unstisfactory, and save them. 
   print("checking rhat...")
@@ -99,12 +112,12 @@ brms_master <- function (settings, dataframe, dv=NA, yes_trials=NA, total_trials
     
   }
   
-  save(rhat_combined, file = paste0("/home/msg74/sobp_brms/",settings,"/",covs,"/convergence_tests/",dv,"_rhat_combined.RData"))
+  save(rhat_combined, file = file.path(settings, covs, convergence_dir, paste0(dv,"_rhat_combined.RData")))
   
   ### Do a posteiror predictive check!
   print("aaaand PP check...")
   posterior_predictive_check <- pp_check(fit1)
-  ggsave(paste("/home/msg74/sobp_brms/",settings,"/",covs,"/pp_checks/",dv,"_posterior_check_plot.png",sep=""), plot = posterior_predictive_check, width = 10, height = 8, dpi = 800)
+  ggsave(file.path(settings, covs, pp_dir, paste0(dv,"_posterior_check_plot.png")), plot = posterior_predictive_check, width = 10, height = 8, dpi = 800)
   
   
   ### Plot the actual effect -- 
@@ -133,7 +146,7 @@ brms_master <- function (settings, dataframe, dv=NA, yes_trials=NA, total_trials
   
   
   
-  ggsave(paste('/home/msg74/sobp_brms/',settings,"/",covs,'/results/visualizations/',dv,'_plot.png',sep=""), plot = g, width = 8, height = 6, units = "in", dpi = 600)
+  ggsave(file.path(settings, covs, vis_dir, paste0(dv,'_plot.png')), plot = g, width = 8, height = 6, units = "in", dpi = 600)
   
   
   
@@ -205,7 +218,7 @@ brms_master <- function (settings, dataframe, dv=NA, yes_trials=NA, total_trials
   
   print("here comes your results!")
     
-  write.csv(result_df,paste('/home/msg74/sobp_brms/',settings,"/",covs,'/results/summary_dfs/',dv,'.csv',sep=""),row.names = FALSE)
+  write.csv(result_df, file.path(settings, covs, summary_dir, paste0(dv,'.csv')), row.names = FALSE)
   
   
   # ### Save the df also to one master file where we could potentially rapidly concatenate everything
@@ -246,7 +259,7 @@ for (i in 1:length(args)) {
 print("OK before we start lets see if we are able to remove all total trial variables (since they have only 1-level) unless 'total_trials' is in the list... ")
 
 print("first we now need to read in the dataframe before the call...")
-dat <- read.csv(paste0("/home/msg74/sobp_brms/covariate_dfs/df_",args[2],".csv"))
+dat <- read.csv(file.path("covariate_dfs", paste0("df_",args[2],".csv")))
 
 var_names <- c("total_trials_0", "total_trials_25", "total_trials_50", "total_trials_75", 
 "total_vch_trials_0", "total_vch_trials_25", "total_vch_trials_50", "total_vch_trials_75")
@@ -280,4 +293,4 @@ print(args[3])
 print(args[2])
 print(args[1])
 
-            
+
