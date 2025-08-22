@@ -189,7 +189,7 @@ brms_master <- function (settings, dataframe, dv=NA, yes_trials=NA, total_trials
     samples <- draws[[coef_name]]
     data.frame(
       var = .x,
-      prob_below_0 = mean(samples < 0),
+      prob_below_0 = mean(samples < 0), # mean of boolean array = mean of 1s and 0s = what % of total sample is true? (sum of 1s over # of samples)
       prob_above_0 = mean(samples > 0)
     )
   })
