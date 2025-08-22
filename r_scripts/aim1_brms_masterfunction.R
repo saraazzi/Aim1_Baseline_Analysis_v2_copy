@@ -84,6 +84,8 @@ brms_master <- function (settings, dataframe, dv=NA, yes_trials=NA, total_trials
   pp_dir <- file.path("pp_checks")
   vis_dir <- file.path("results", "visualizations")
   summary_dir <- file.path("results", "summary_dfs")
+  posterior_draws_dir <- file.path("results", "posterior_draws") # <-- new directory
+
 
   # Create directories if they do not exist
   dir.create(file.path(settings, covs, fit_dir), recursive = TRUE, showWarnings = FALSE)
@@ -91,9 +93,14 @@ brms_master <- function (settings, dataframe, dv=NA, yes_trials=NA, total_trials
   dir.create(file.path(settings, covs, pp_dir), recursive = TRUE, showWarnings = FALSE)
   dir.create(file.path(settings, covs, vis_dir), recursive = TRUE, showWarnings = FALSE)
   dir.create(file.path(settings, covs, summary_dir), recursive = TRUE, showWarnings = FALSE)
+  dir.create(file.path(settings, covs, posterior_draws_dir), recursive = TRUE, showWarnings = FALSE)
 
-  print("saving the fit...")
-  save(fit1, file = file.path(settings, covs, fit_dir, paste0(dv,"_fit.RData")))
+  print("saving posterior draws dataframe...")
+  draws <- as_draws_df(fit1)
+  write_csv(draws, file.path(settings, covs, posterior_draws_dir, paste0(dv, "_draws.csv")))
+
+  # print("saving the fit...")
+  # save(fit1, file = file.path(settings, covs, fit_dir, paste0(dv,"_fit.RData")))
 
   print("nabbing summary...")
   summarized <- summary(fit1)
