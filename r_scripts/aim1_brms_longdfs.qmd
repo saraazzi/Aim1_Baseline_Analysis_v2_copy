@@ -29,21 +29,78 @@ chains = 4
 
 ### Load data
 
-
-df <- read.csv("/Users/msg74/Desktop/powers_lab/Analysis/Aim1_Baseline/data/final/df_bl_01-31-2025.csv")
-
-
-df_a_pwpe <- read.csv("/Users/msg74/Desktop/powers_lab/Analysis/Aim1_Baseline/data/final/ach_hgf_vars_full.csv")
-df_v_pwpe <- read.csv("/Users/msg74/Desktop/powers_lab/Analysis/Aim1_Baseline/data/final/vch_hgf_vars_full.csv")
+ch_master <- read.csv("/Users/msg74/Desktop/powers_lab/Analysis/Aim1_Baseline/data/final/ch_master_withstates_08-29-2025.csv")
 
 #Covariates we might want to include ventually: 'sp_type_recent','motivation',"psychedelic_primary","motivation"'
 ```
 
-# Model Script WITH Covariates
+# Practice a single fit
 
 ```{r}
-path = ""
-covariates <- scan(path, sep=",")
+df = ch_master[(ch_master$modality=='ach') & (ch_master$pwPE>0),]
+
+formula_str = "pwPE ~ 1 + psycheduse_life_nomic + (1 | record_id)"
+
+model_formula <- bf(as.formula(formula_str))
+
+
+# Fit the model
+model <- brm(
+  formula = model_formula,
+  data = df,  # Replace with your dataframe name
+  family = lognormal(),  # Lognormal likelihood
+  chains = chains,         # Number of MCMC chains
+  cores = 4,          # Use parallel processing
+  iter = 6000,        # Iterations per chain
+  warmup = warmup,      
+  seed = seed          
+)
+
+# Check summary
+summary(model)
+
+
+```
+
+```{r}
+fit1 <- model
+spvar = "psycheduse_life_nomic"
+print("saving posterior draws dataframe...")
+draws <- as_draws_df(fit1)
+write.csv(draws, "/Users/msg74/Desktop/powers_lab/Analysis/Aim1_Baseline/results/testing/draws.csv")
+
+print("saving the fit...")
+save(fit1, file ="/Users/msg74/Desktop/powers_lab/Analysis/Aim1_Baseline/results/testing/fit.RData")
+
+print("nabbing summary...")
+summarized <- summary(fit1)
+
+
+### Check for chain convergence!
+print("running convergence test...")
+convergence_test <- plot(fit1, variable = spvar, regex = TRUE)[[1]]
+
+#Save the convergence test visual
+ggsave("/Users/msg74/Desktop/powers_lab/Analysis/Aim1_Baseline/results/testing/convergence_plot.png", convergence_test, width = 10, height = 8, dpi = 800)
+
+### Do a posteiror predictive check!
+print("aaaand PP check...")
+posterior_predictive_check <- pp_check(fit1)
+ggsave("/Users/msg74/Desktop/powers_lab/Analysis/Aim1_Baseline/results/testing/posterior_check_plot.png", plot = posterior_predictive_check, width = 10, height = 8, dpi = 800)
+
+
+# # calculate rhat, check if any are unstisfactory, and save them. 
+print("checking rhat...")
+rhat_combined <- c(summarized$fixed[, "Rhat"],summarized$random$record_id[, "Rhat"])
+
+if (length(rhat_combined[abs(1 - rhat_combined) > 0.1])>0){
+  print("UH OH! One of the fixed or random parameters has an rhat more than 0.1 from 1!!!")
+  
+}
+
+save(rhat_combined, file = "/Users/msg74/Desktop/powers_lab/Analysis/Aim1_Baseline/results/testing/rhat_combined.RData")
+
+posterior_predictive_check
 ```
 
 # Model Script without covariates
