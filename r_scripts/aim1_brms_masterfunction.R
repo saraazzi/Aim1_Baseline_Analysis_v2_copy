@@ -44,12 +44,18 @@ brms_master <- function (settings, dataframe, dv=NA, yes_trials=NA, total_trials
     
     dataframe <- dataframe[complete.cases(dataframe[[total_trials]], dataframe[[yes_trials]]),]
   }
-  
+
   else if (settings == "binomial_norm"){
     formula_str <- paste0(yes_trials,"| trials(", total_trials, ") ~ ",sp_and_covs)
     fam_to_use = binomial(link = "logit")
     
     dataframe <- dataframe[complete.cases(dataframe[[total_trials]], dataframe[[yes_trials]]),]
+  }
+  
+  else if (settings == "lognorm_hierarchial"){
+    formula_str <- paste0(dv," ~ ",sp_and_covs," + (1|record_id)")
+    fam_to_use = lognormal()
+    dataframe <- dataframe[complete.cases(dataframe[[dv]]), ]
   }
   
   else if (settings == "gaussian_norm"){
@@ -269,7 +275,8 @@ for (i in 1:length(args)) {
 print("OK before we start lets see if we are able to remove all total trial variables (since they have only 1-level) unless 'total_trials' is in the list... ")
 
 print("first we now need to read in the dataframe before the call...")
-dat <- read.csv(file.path("covariate_dfs", paste0("df_",args[2],".csv")))
+
+dat <- read.csv(file.path("covariate_dfs", paste0("ch_master_",args[2],".csv")))
 
 var_names <- c("total_trials_0", "total_trials_25", "total_trials_50", "total_trials_75", 
 "total_vch_trials_0", "total_vch_trials_25", "total_vch_trials_50", "total_vch_trials_75")
