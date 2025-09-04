@@ -57,6 +57,12 @@ brms_master <- function (settings, dataframe, dv=NA, yes_trials=NA, total_trials
     fam_to_use = lognormal()
     dataframe <- dataframe[complete.cases(dataframe[[dv]]), ]
   }
+
+  else if (settings == "lognormal_norm"){
+    formula_str <- paste0(dv," ~ ",sp_and_covs)
+    fam_to_use = lognormal()
+    dataframe <- dataframe[complete.cases(dataframe[[dv]]), ]
+  }
   
   else if (settings == "gaussian_norm"){
     formula_str <- paste0(dv," ~ ",sp_and_covs)
