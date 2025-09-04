@@ -61,16 +61,16 @@ dv_to_lab = {
     # High RPW
     'ach_nu': 'ACH Prior:Input Weighting',
     'ach_nu_log': 'ACH Prior:Input (log)',
-    'ach_xbin_median': 'ACH Contingency Belief (Xbin)',
+    'ach_xprob_median': 'ACH Contingency Belief (xprob)',
     'ach_belief_median': 'ACH Belief in Target Presence',
-    'ach_xbin_0': 'Contingency belief (No Target)',
-    'ach_xbin_75': 'Contingency belief (75% Trials)',
-    'ach_xbin_present': 'Contingency belief (Target Present)',
+    'ach_xprob_0': 'Contingency belief (No Target)',
+    'ach_xprob_75': 'Contingency belief (75% Trials)',
+    'ach_xprob_present': 'Contingency belief (Target Present)',
 
     # Low RPW
     'ach_omega': 'ACH Belief Evolution Rate (ω)',
     'ach_pwPE_median': 'pwPE (Auditory)',
-    'ach_xbin_change': 'ACH Contingency Belief Change (ΔXbin)',
+    'ach_xprob_change': 'ACH Contingency Belief Change (Δxprob)',
     'ach_belief_change': 'ACH Target Presence Belief Change (ΔBelief)',
     'ach_beta': 'ACH Decision Noise (β)',
     'ach_threshold': 'ACH 75% Threshold',
@@ -90,16 +90,16 @@ dv_to_lab = {
     # High RPW
     'vch_nu': 'VCH Prior:Input Weighting',
     'vch_nu_log': 'VCH Prior:Input (log)',
-    'vch_xbin_median': 'VCH Contingency Belief (Xbin)',
+    'vch_xprob_median': 'VCH Contingency Belief (xprob)',
     'vch_belief_median': 'VCH Belief in Target Presence',
-    'vch_xbin_0': 'Contingency belief (No Target)',
-    'vch_xbin_75': 'Contingency belief (75% Trials)',
-    'vch_xbin_present': 'Contingency belief (Target Present)',
+    'vch_xprob_0': 'Contingency belief (No Target)',
+    'vch_xprob_75': 'Contingency belief (75% Trials)',
+    'vch_xprob_present': 'Contingency belief (Target Present)',
 
     # Low RPW
     'vch_omega': 'VCH Belief Evolution Rate (ω)',
     'vch_pwPE_median': 'pwPE (Visual)',
-    'vch_xbin_change': 'VCH Contingency Belief Change (ΔXbin)',
+    'vch_xprob_change': 'VCH Contingency Belief Change (Δxprob)',
     'vch_belief_change': 'VCH Target Presence Belief Change (ΔBelief)',
     'vch_beta': 'VCH Decision Noise (β)',
     'vch_threshold': 'Visual 75% Threshold',
