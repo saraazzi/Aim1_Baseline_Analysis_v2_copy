@@ -52,7 +52,7 @@ brms_master <- function (settings, dataframe, dv=NA, yes_trials=NA, total_trials
     dataframe <- dataframe[complete.cases(dataframe[[total_trials]], dataframe[[yes_trials]]),]
   }
   
-  else if (settings == "lognorm_hierarchial"){
+  else if (settings == "lognormal_hierarchial"){
     formula_str <- paste0(dv," ~ ",sp_and_covs," + (1|record_id)")
     fam_to_use = lognormal()
     dataframe <- dataframe[complete.cases(dataframe[[dv]]), ]
@@ -137,35 +137,39 @@ brms_master <- function (settings, dataframe, dv=NA, yes_trials=NA, total_trials
   
   
   ### Plot the actual effect -- 
-  print("Now we're plotting!")
-  g <- plot(conditional_effects(fit1),ask=F)
-  g <- g[[spvar]]
   
-  
-  #Need to calculate detection probability and/or convert string into column vector for graph
-  
-  if (settings == 'binomial_hierarchial' | settings == 'binomial_norm'){
-    dataframe$detection_prob <- (dataframe[[yes_trials]]/dataframe[[total_trials]])
+  # ugh I'm lazy so only plot if it's something that we know will work
+  if (settings!="lognormal_hierarchial" & settings!="gaussian_hierarchial"){
+    print("Now we're plotting!")
     
-  } else if (settings == 'gaussian_hierarchial' | settings == 'gaussian_norm'){
-    print(paste0("Settings are ",settings," and dv is ",dv," so we assign the column to detection_prob"))
-    dataframe$detection_prob <- dataframe[[dv]]
-    
-  }
-  
-  dataframe$this_spvar <- dataframe[[spvar]]
-  
-  g <- g + 
-    geom_point(data = dataframe, aes(x = this_spvar, y = detection_prob), 
-               color = "red", size = 2,inherit.aes = FALSE) +
-    labs(x = xlabel, y = ylabel)
-  
-  
-  
-  ggsave(file.path(settings, covs, vis_dir, paste0(dv,'_plot.png')), plot = g, width = 8, height = 6, units = "in", dpi = 600)
-  
-  
-  
+          g <- plot(conditional_effects(fit1),ask=F)
+          g <- g[[spvar]]
+          
+          
+          #Need to calculate detection probability and/or convert string into column vector for graph
+          
+          if (settings == 'binomial_hierarchial' | settings == 'binomial_norm'){
+            dataframe$detection_prob <- (dataframe[[yes_trials]]/dataframe[[total_trials]])
+            
+          } else if (settings == 'gaussian_hierarchial' | settings == 'gaussian_norm'){
+            print(paste0("Settings are ",settings," and dv is ",dv," so we assign the column to detection_prob"))
+            dataframe$detection_prob <- dataframe[[dv]]
+            
+          }
+          
+          dataframe$this_spvar <- dataframe[[spvar]]
+          
+          g <- g + 
+            geom_point(data = dataframe, aes(x = this_spvar, y = detection_prob), 
+                       color = "red", size = 2,inherit.aes = FALSE) +
+            labs(x = xlabel, y = ylabel)
+          
+          
+          
+          ggsave(file.path(settings, covs, vis_dir, paste0(dv,'_plot.png')), plot = g, width = 8, height = 6, units = "in", dpi = 600)
+          
+          
+          }
   
   ##### Last step: save basic results and a summary df and record whether it was "significant"
   # Extract the regression coefficients and confidence intervals
@@ -206,32 +210,34 @@ brms_master <- function (settings, dataframe, dv=NA, yes_trials=NA, total_trials
   
   ##### Almost done!!! Lets calculate some overall model comparison metrics:
   print("OK lets calculate model comparison metrics... ")
-  waic_result1 <- waic(fit1)
-  loo_result1 <- loo(fit1)
-  kfold_result1 <- kfold(fit1, K = 10)
-
-  # Assign estimates and SEs for WAIC
-  result_df$elpd_waic <- waic_result1$estimates["elpd_waic", "Estimate"]
-  result_df$elpd_waic_se <- waic_result1$estimates["elpd_waic", "SE"]
-  result_df$p_waic <- waic_result1$estimates["p_waic", "Estimate"]
-  result_df$p_waic_se <- waic_result1$estimates["p_waic", "SE"]
-  result_df$waic <- waic_result1$estimates["waic", "Estimate"]
-  result_df$waic_se <- waic_result1$estimates["waic", "SE"]
-
-  # Assign estimates and SEs for LOO
-  result_df$elpd_loo <- loo_result1$estimates["elpd_loo", "Estimate"]
-  result_df$elpd_loo_se <- loo_result1$estimates["elpd_loo", "SE"]
-  result_df$p_loo <- loo_result1$estimates["p_loo", "Estimate"]
-  result_df$p_loo_se <- loo_result1$estimates["p_loo", "SE"]
-  result_df$looic <- loo_result1$estimates["looic", "Estimate"]
-  result_df$looic_se <- loo_result1$estimates["looic", "SE"]
-
-  # Assign estimates and SEs for k-fold CV
-  result_df$elpd_kfold <- kfold_result1$estimates["elpd_kfold", "Estimate"]
-  result_df$elpd_kfold_se <- kfold_result1$estimates["elpd_kfold", "SE"]
-  result_df$kfoldic <- kfold_result1$estimates["kfoldic", "Estimate"]
-  result_df$kfoldic_se <- kfold_result1$estimates["kfoldic", "SE"]
-  
+  if (settings!="lognormal_hierarchial" & settings!="gaussian_hierarchial"){
+                  waic_result1 <- waic(fit1)
+                  loo_result1 <- loo(fit1)
+                  kfold_result1 <- kfold(fit1, K = 10)
+              
+              
+                # Assign estimates and SEs for WAIC
+                result_df$elpd_waic <- waic_result1$estimates["elpd_waic", "Estimate"]
+                result_df$elpd_waic_se <- waic_result1$estimates["elpd_waic", "SE"]
+                result_df$p_waic <- waic_result1$estimates["p_waic", "Estimate"]
+                result_df$p_waic_se <- waic_result1$estimates["p_waic", "SE"]
+                result_df$waic <- waic_result1$estimates["waic", "Estimate"]
+                result_df$waic_se <- waic_result1$estimates["waic", "SE"]
+              
+                # Assign estimates and SEs for LOO
+                result_df$elpd_loo <- loo_result1$estimates["elpd_loo", "Estimate"]
+                result_df$elpd_loo_se <- loo_result1$estimates["elpd_loo", "SE"]
+                result_df$p_loo <- loo_result1$estimates["p_loo", "Estimate"]
+                result_df$p_loo_se <- loo_result1$estimates["p_loo", "SE"]
+                result_df$looic <- loo_result1$estimates["looic", "Estimate"]
+                result_df$looic_se <- loo_result1$estimates["looic", "SE"]
+              
+                # Assign estimates and SEs for k-fold CV
+                result_df$elpd_kfold <- kfold_result1$estimates["elpd_kfold", "Estimate"]
+                result_df$elpd_kfold_se <- kfold_result1$estimates["elpd_kfold", "SE"]
+                result_df$kfoldic <- kfold_result1$estimates["kfoldic", "Estimate"]
+                result_df$kfoldic_se <- kfold_result1$estimates["kfoldic", "SE"]
+                  }
   print("here comes your results!")
     
   write.csv(result_df, file.path(settings, covs, summary_dir, paste0(dv,'.csv')), row.names = FALSE)
@@ -278,24 +284,26 @@ print("first we now need to read in the dataframe before the call...")
 
 # If it's a task related variable, use the long df for participants (variable should be all nan for rows we don't want)
 if (args[12] == "long"){
-  dat <- read.csv(file.path("covariate_dfs", paste0("ch_master_",args[2],".csv")))
+  df_new <- read.csv(file.path("covariate_dfs", paste0("ch_master_",args[2],".csv")))
+  
 } else {
   dat <- read.csv(file.path("covariate_dfs", paste0("df_",args[2],".csv")))
+  var_names <- c("total_trials_0", "total_trials_25", "total_trials_50", "total_trials_75", 
+                 "total_vch_trials_0", "total_vch_trials_25", "total_vch_trials_50", "total_vch_trials_75")
+  
+  print("dropping total_trials from list...")
+  cleaned_column_names <- setdiff(var_names, args[5])
+  
+  print("now drop all the columns in the list from the dataframe... ")
+  df_new <- dat %>% select(-all_of(cleaned_column_names))
+  
+  print("if we got here we did it")
 }
 
-var_names <- c("total_trials_0", "total_trials_25", "total_trials_50", "total_trials_75", 
-"total_vch_trials_0", "total_vch_trials_25", "total_vch_trials_50", "total_vch_trials_75")
-
-print("dropping total_trials from list...")
-cleaned_column_names <- setdiff(var_names, args[5])
-
-print("now drop all the columns in the list from the dataframe... ")
-df_new <- dat %>% select(-all_of(cleaned_column_names))
-
-print("if we got here we did it")
 
 
 
+print("Lets DO THIS THING!")
 brms_master(
             settings=args[1], 
             dataframe=df_new, 
