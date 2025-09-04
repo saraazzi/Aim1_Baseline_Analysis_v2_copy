@@ -66,6 +66,7 @@ dv_to_lab = {
     'ach_xprob_0': 'Contingency belief (No Target)',
     'ach_xprob_75': 'Contingency belief (75% Trials)',
     'ach_xprob_present': 'Contingency belief (Target Present)',
+    'total_ch_trials': 'ACH Trial',
 
     # Low RPW
     'ach_omega': 'ACH Belief Evolution Rate (ω)',
@@ -95,6 +96,8 @@ dv_to_lab = {
     'vch_xprob_0': 'Contingency belief (No Target)',
     'vch_xprob_75': 'Contingency belief (75% Trials)',
     'vch_xprob_present': 'Contingency belief (Target Present)',
+    'total_vch_trials': 'VCH Trial',
+
 
     # Low RPW
     'vch_omega': 'VCH Belief Evolution Rate (ω)',

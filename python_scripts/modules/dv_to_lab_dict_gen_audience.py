@@ -66,6 +66,8 @@ dv_to_lab_gen = {
     'ach_xprob_0': 'Pavlovian Conditioning Credence (No Target)',
     'ach_xprob_75': 'Pavlovian Conditioning Credence (75% Trials)',
     'ach_xprob_present': 'Pavlovian Conditioning Credence (Target Present)',
+    'total_ch_trials': 'Auditory Conditioned Hallucinations',
+
 
     # Low RPW
     'ach_omega': 'Auditory Learning Rate',
@@ -95,6 +97,7 @@ dv_to_lab_gen = {
     'vch_xprob_0': 'Pavlovian Conditioning Credence (No Target)',
     'vch_xprob_75': 'Pavlovian Conditioning Credence (75% Trials)',
     'vch_xprob_present': 'Pavlovian Conditioning Credence (Target Present)',
+    'total_vch_trials': 'Visual Conditioned Hallucinations',
 
     # Low RPW
     'vch_omega': 'Visual Learning Rate',

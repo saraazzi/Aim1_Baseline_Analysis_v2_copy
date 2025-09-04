@@ -63,6 +63,8 @@ dv_to_lab_concise = {
     'ach_xprob_0': 'ACH xprob (CH Trials)',
     'ach_xprob_75': 'ACH xprob (75% Trials)',
     'ach_xprob_present': 'ACH xprob (Target Present)',
+    'total_ch_trials': 'ACH Trial',
+
 
     # Low RPW
     'ach_omega': 'ACH ω',
@@ -92,6 +94,7 @@ dv_to_lab_concise = {
     'vch_xprob_0': 'VCH xprob (CH Trials)',
     'vch_xprob_75': 'VCH xprob (75% Trials)',
     'vch_xprob_present': 'VCH xprob (Target Present)',
+    'total_vch_trials': 'VCH Trial',
 
     # Low RPW
     'vch_omega': 'VCH ω',
