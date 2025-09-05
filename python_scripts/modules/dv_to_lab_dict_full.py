@@ -46,14 +46,18 @@ dv_to_lab = {
     ################################################################
     # High RPW
     'perseverative_errors': 'PRL Perseverative Errors', 
+    'perseverative_errors_log': 'PRL Perseverative Errors (log)',
     'lose_stay_percent': 'PRL Lose-Stay Rate', 
     'win_switch_percent': 'PRL Win-Switch Rate', 
 
     # Low RPW
+    'regressive_errors': 'PRL JTC Errors', 
+    'regressive_errors_log': 'PRL JTC Errors (log)', 
     'win_stay_percent': 'PRL Win-Stay Rate', 
     'lose_switch_percent': 'PRL Lose-Switch Rate', 
     'correct_errors': 'PRL Accuracy', 
-    'regressive_errors': 'PRL JTC Errors', 
+
+
 
     ################################################################
     ##### ACH
@@ -66,7 +70,8 @@ dv_to_lab = {
     'ach_xprob_0': 'Contingency belief (No Target)',
     'ach_xprob_75': 'Contingency belief (75% Trials)',
     'ach_xprob_present': 'Contingency belief (Target Present)',
-    'total_ch_trials': 'ACH Trial',
+    'total_ch_trials': 'ACH Trials',
+    'hits_75': 'ACH Hits (75%)',
 
     # Low RPW
     'ach_omega': 'ACH Belief Evolution Rate (ω)',
@@ -96,7 +101,9 @@ dv_to_lab = {
     'vch_xprob_0': 'Contingency belief (No Target)',
     'vch_xprob_75': 'Contingency belief (75% Trials)',
     'vch_xprob_present': 'Contingency belief (Target Present)',
-    'total_vch_trials': 'VCH Trial',
+    'total_vch_trials': 'VCH Trials',
+    'vch_hits_75': 'VCH Hits (75%)',
+
 
 
     # Low RPW

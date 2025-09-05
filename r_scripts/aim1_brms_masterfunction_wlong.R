@@ -56,9 +56,8 @@ brms_master <- function (settings, dataframe, dv=NA, yes_trials=NA, total_trials
     formula_str <- paste0(dv," ~ ",sp_and_covs," + (1|record_id)")
     fam_to_use = lognormal()
     dataframe <- dataframe[complete.cases(dataframe[[dv]]), ]
-  }
-
-  else if (settings == "lognormal_norm"){
+  } else if (settings == "lognormal_norm"){
+    print("We found the lognormal_norm!")
     formula_str <- paste0(dv," ~ ",sp_and_covs)
     fam_to_use = lognormal()
     dataframe <- dataframe[complete.cases(dataframe[[dv]]), ]
