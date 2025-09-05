@@ -61,6 +61,8 @@ brms_master <- function (settings, dataframe, dv=NA, yes_trials=NA, total_trials
     formula_str <- paste0(dv," ~ ",sp_and_covs)
     fam_to_use = lognormal()
     dataframe <- dataframe[complete.cases(dataframe[[dv]]), ]
+    df[[dv]] <- abs(df[[dv]])
+    
   }
   
   else if (settings == "gaussian_norm"){
@@ -144,7 +146,7 @@ brms_master <- function (settings, dataframe, dv=NA, yes_trials=NA, total_trials
   ### Plot the actual effect -- 
   
   # ugh I'm lazy so only plot if it's something that we know will work
-  if (settings!="lognormal_hierarchial" & settings!="gaussian_hierarchial"){
+  if (settings!="lognormal_hierarchial" & settings!="gaussian_hierarchial" & settings != 'lognormal_norm'){
     print("Now we're plotting!")
     
           g <- plot(conditional_effects(fit1),ask=F)
@@ -156,7 +158,7 @@ brms_master <- function (settings, dataframe, dv=NA, yes_trials=NA, total_trials
           if (settings == 'binomial_hierarchial' | settings == 'binomial_norm'){
             dataframe$detection_prob <- (dataframe[[yes_trials]]/dataframe[[total_trials]])
             
-          } else if (settings == 'gaussian_hierarchial' | settings == 'gaussian_norm'){
+          } else if (settings == 'gaussian_hierarchial' | settings == 'gaussian_norm' | settings == 'lognormal_norm'){
             print(paste0("Settings are ",settings," and dv is ",dv," so we assign the column to detection_prob"))
             dataframe$detection_prob <- dataframe[[dv]]
             
