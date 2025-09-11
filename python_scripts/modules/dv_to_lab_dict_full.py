@@ -72,6 +72,10 @@ dv_to_lab = {
     'ach_xprob_present': 'Contingency belief (Target Present)',
     'total_ch_trials': 'ACH Trials',
     'hits_75': 'ACH Hits (75%)',
+    'ach_belief': 'ACH Belief in Target Presence',
+    'ach_belief_0': 'ACH Belief in Target Presence (No Target)',
+    'ach_belief_75': 'ACH Belief in Target Presence (75% Trials)',
+    'ach_belief_present': 'ACH Belief in Target Presence (Target Present)',
 
     # Low RPW
     'ach_omega': 'ACH Belief Evolution Rate (ω)',
@@ -103,6 +107,10 @@ dv_to_lab = {
     'vch_xprob_present': 'Contingency belief (Target Present)',
     'total_vch_trials': 'VCH Trials',
     'vch_hits_75': 'VCH Hits (75%)',
+    'vch_belief': 'VCH Belief in Target Presence',
+    'vch_belief_0': 'VCH Belief in Target Presence (No Target)',
+    'vch_belief_75': 'VCH Belief in Target Presence (75% Trials)',
+    'vch_belief_present': 'VCH Belief in Target Presence (Target Present)',
 
 
 

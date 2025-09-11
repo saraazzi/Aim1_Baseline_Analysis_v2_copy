@@ -61,8 +61,16 @@ brms_master <- function (settings, dataframe, dv=NA, yes_trials=NA, total_trials
     formula_str <- paste0(dv," ~ ",sp_and_covs)
     fam_to_use = lognormal()
     dataframe <- dataframe[complete.cases(dataframe[[dv]]), ]
-    df[[dv]] <- abs(df[[dv]])
+    dataframe[[dv]] <- abs(dataframe[[dv]])
     
+  } else if (settings == "ordinal"){
+    print("oooh lets run w special ordinal fam!")
+    formula_str <- paste0(dv," ~ ",sp_and_covs)
+    fam_to_use = cumulative()
+    dataframe <- dataframe[complete.cases(dataframe[[dv]]), ]
+    # Convert to ordered factor for ordinals family
+    ordinal_levels <- min(dataframe[[dv]], na.rm=TRUE):max(dataframe[[dv]], na.rm=TRUE)
+    dataframe[[dv]] <- factor(dataframe[[dv]], levels=ordinal_levels, ordered=TRUE)    
   }
   
   else if (settings == "gaussian_norm"){
@@ -146,7 +154,7 @@ brms_master <- function (settings, dataframe, dv=NA, yes_trials=NA, total_trials
   ### Plot the actual effect -- 
   
   # ugh I'm lazy so only plot if it's something that we know will work
-  if (settings!="lognormal_hierarchial" & settings!="gaussian_hierarchial" & settings != 'lognormal_norm'){
+  if (settings!="lognormal_hierarchial" & settings!="gaussian_hierarchial" & settings != 'lognormal_norm' & settings!= 'ordinal'){
     print("Now we're plotting!")
     
           g <- plot(conditional_effects(fit1),ask=F)
@@ -217,7 +225,7 @@ brms_master <- function (settings, dataframe, dv=NA, yes_trials=NA, total_trials
   
   ##### Almost done!!! Lets calculate some overall model comparison metrics:
   print("OK lets calculate model comparison metrics... ")
-  if (settings!="lognormal_hierarchial" & settings!="gaussian_hierarchial"){
+  if (settings!="lognormal_hierarchial" & settings!="gaussian_hierarchial" & settings!= 'ordinal'){
                   waic_result1 <- waic(fit1)
                   loo_result1 <- loo(fit1)
                   kfold_result1 <- kfold(fit1, K = 10)

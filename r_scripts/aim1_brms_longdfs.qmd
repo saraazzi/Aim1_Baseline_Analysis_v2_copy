@@ -29,12 +29,12 @@ chains = 4
 
 ### Load data
 
-ch_master <- read.csv("/Users/msg74/Desktop/powers_lab/Analysis/Aim1_Baseline/data/final/ch_master_withstates_08-29-2025.csv")
+ch_master <- read.csv("/Users/msg74/Desktop/powers_lab/Analysis/Aim1_Baseline/data/final/r_practice_ch_master.csv")
 
 #Covariates we might want to include ventually: 'sp_type_recent','motivation',"psychedelic_primary","motivation"'
 ```
 
-# Practice a single fit
+# Practice a single long df lognormal fit
 
 ```{r}
 df = ch_master[(ch_master$modality=='ach') & (ch_master$pwPE>0),]
