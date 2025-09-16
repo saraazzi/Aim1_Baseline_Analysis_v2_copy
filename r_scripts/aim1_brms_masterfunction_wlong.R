@@ -8,7 +8,7 @@
 ####################################################################################################################################################################
 ####################################################################################################################################################################
 
-.libPaths(c("~/R/4.2", .libPaths())) # Allows R to fall back to my personal lib for dependencies mccleary doesnt have
+# .libPaths(c("~/R/4.2", .libPaths())) # Allows R to fall back to my personal lib for dependencies mccleary doesnt have
 
 args = commandArgs(trailingOnly = TRUE) # Get all the arguments left in terminal after calling the script
 print(args[9])
