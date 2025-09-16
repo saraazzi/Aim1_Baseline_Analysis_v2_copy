@@ -13,17 +13,16 @@
 args = commandArgs(trailingOnly = TRUE) # Get all the arguments left in terminal after calling the script
 print(args[9])
 print("Script called!")
-
+library(tidyverse)
 library(brms)
-library(dplyr)
-library(ggplot2)
+# library(dplyr)
+# library(ggplot2)
 library(glue)
 library(tidyr)
 library(zoo)
 library(bayesplot)
 library(rstan)
 library(posterior)
-library(tidyverse)
 
 
 ### set BMRS constants
