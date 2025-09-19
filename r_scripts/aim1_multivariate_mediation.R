@@ -210,7 +210,8 @@ mediate_and_save <- function (settings, mediator, settings_mediator, dataframe, 
   # Get posterior draws and save it
   print("Get the posterior draws...")
   posterior_draws <- as_draws_df(x=fit1)#, variable=spvar)
-  save(posterior_draws, file = file.path(mediator, covs, summary_dir, paste0(dv,"_posterior_draws.RData")))
+  write.csv(posterior_draws, file = file.path(mediator, covs, summary_dir, paste0(dv,"_posterior_draws.csv")), row.names = FALSE)
+
   
   # First, the DIRECT effect of spvar on dv is just the posterior draws for the coefficient of spvar on dv controlling for mediator aka outcome_model
   directeffectname <- paste0("b_",dv_withoutunderscore,"_",spvar)
@@ -229,32 +230,40 @@ mediate_and_save <- function (settings, mediator, settings_mediator, dataframe, 
   # Finally, the INDIRECT effect of spvar on dv through mediator is the product of:
   # 1) the effect of spvar on mediator (from mediator_model)
   # 2) the effect of mediator on dv (from outcome_model)
-  print("Multiplly to get indirect effect!")
+  print("Multiply to get indirect effect!")
   indirect_effect <- direct_effect * mediator_effect
   indirect_effect_prob_above_0 <- mean(indirect_effect>0)
   indirect_effect_prob_below_0 <- mean(indirect_effect<0)
 
   # Save the indirect an direct effects into a results dataframe in similar format to aim1_brms_masterfunction_wlong.R
   print("make our lil dataframe")
-  results_df <- data.frame(
-    dv = dv,
-    mediator = mediator,
-    direct_effect_mean = mean(direct_effect),
-    direct_effect_lower = quantile(direct_effect, 0.025),
-    direct_effect_upper = quantile(direct_effect, 0.975),
-    direct_effect_prob_above_0 = direct_effect_prob_above_0,
-    direct_effect_prob_below_0 = direct_effect_prob_below_0,
-    mediator_effect_mean = mean(mediator_effect),
-    mediator_effect_lower = quantile(mediator_effect, 0.025),
-    mediator_effect_upper = quantile(mediator_effect, 0.975),
-    mediator_effect_prob_above_0 = mediator_effect_prob_above_0,
-    mediator_effect_prob_below_0 = mediator_effect_prob_below_0,
-    indirect_effect_mean = mean(indirect_effect),
-    indirect_effect_lower = quantile(indirect_effect, 0.025),
-    indirect_effect_upper = quantile(indirect_effect, 0.975),
-    indirect_effect_prob_above_0 = indirect_effect_prob_above_0,
-    indirect_effect_prob_below_0 = indirect_effect_prob_below_0
-  )
+  results_df <- summarized$fixed
+  results_df$var <- rownames(results_df)
+
+
+  # Add these columns to result_df:
+  results_df$dv <- dv
+  results_df$covariates <- covs
+  results_df$mediator <- mediator
+  results_df$num_divergents <- get_num_divergent(fit1$fit)
+  results_df$N <- nobs(fit1)
+  # results_df$spvar <- spvar
+  # results_df$direct_effect_mean <- mean(direct_effect)
+  # results_df$direct_effect_lower <- quantile(direct_effect, 0.025)
+  # results_df$direct_effect_upper <- quantile(direct_effect, 0.975)
+  # results_df$direct_effect_prob_above_0 <- direct_effect_prob_above_0
+  # results_df$direct_effect_prob_below_0 <- direct_effect_prob_below_0
+  # results_df$mediator_effect_mean <- mean(mediator_effect)
+  # results_df$mediator_effect_lower <- quantile(mediator_effect, 0.025)
+  # results_df$mediator_effect_upper <- quantile(mediator_effect, 0.975)
+  # results_df$mediator_effect_prob_above_0 <- mediator_effect_prob_above_0
+  # results_df$mediator_effect_prob_below_0 <- mediator_effect_prob_below_0
+  # results_df$indirect_effect_mean <- mean(indirect_effect)
+  # results_df$indirect_effect_lower <- quantile(indirect_effect, 0.025)
+  # results_df$indirect_effect_upper <- quantile(indirect_effect, 0.975)
+  # results_df$indirect_effect_prob_above_0 <- indirect_effect_prob_above_0
+  # results_df$indirect_effect_prob_below_0 <- indirect_effect_prob_below_0
+
 
   print("and save it!")
   # Save the results dataframe

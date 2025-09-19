@@ -34,11 +34,16 @@ dv_to_lab_organized = {
         'caps_nonshared': 'CAPS Nonshared Experiences',
         'caps_intensity': 'CAPS Intensity Experiences',
         'caps_vision': 'CAPS Vision Experiences',
+        'caps_vision_frequency': 'CAPS Vision Frequency',
+        'caps_vision_distress': 'CAPS Vision Distress',
+        'caps_vision_intrusiveness': 'CAPS Vision Intrusiveness',
         'caps_audition': 'CAPS Audition Experiences',
         'caps_smell': 'CAPS Smell Experiences',
         'caps_tactile': 'CAPS Tactile Experiences',
         'caps_taste': 'CAPS Taste Experiences',
-        'caps_talking': 'CAPS Talking Experiences'},
+        'caps_talking': 'CAPS Talking Experiences'
+        
+        },
 
         # Low RPW
         "low_rpw":
