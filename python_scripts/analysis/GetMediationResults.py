@@ -241,8 +241,3 @@ if len(baddfs)>0:
 else:
     print("OMG no bad DFs <3")
 
-print("display the link")
-from IPython.display import FileLink
-display(FileLink(f"../job_summaries/existingresults_{thisanalysis}.csv"))
-print(f"or you can just transfer the whole thing over")
-print(f"scp -r msg74@transfer-mccleary.ycrc.yale.edu:/vast/palmer/scratch/al_powers/msg74/aim1_baseline_final/mediation_analyses/job_summaries /Users/msg74/Desktop/powers_lab/Analysis/Aim1_Baseline/results/preliminary/mediation_analyses")
