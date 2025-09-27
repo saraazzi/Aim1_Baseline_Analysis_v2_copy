@@ -154,8 +154,8 @@ brms_master <- function (settings, dataframe, dv=NA, yes_trials=NA, total_trials
   draws <- as_draws_df(fit1)
   write_csv(draws, file.path(moderator, settings, covs, posterior_draws_dir, paste0(dv, "_draws.csv")))
 
-  # print("saving the fit...")
-  # save(fit1, file = file.path(moderator, settings, covs, fit_dir, paste0(dv,"_fit.RData")))
+  print("saving the fit...")
+  save(fit1, file = file.path(moderator, settings, covs, fit_dir, paste0(dv,"_fit.RData")))
 
   print("nabbing summary...")
   summarized <- summary(fit1)
@@ -262,20 +262,35 @@ brms_master <- function (settings, dataframe, dv=NA, yes_trials=NA, total_trials
     message("Moderator specified: ", moderator, " | Factor flag: ", factororno)
     
     # helper function to safely get interaction draws
-    get_interaction_draws <- function(spvar, moderator, draws) {
-      # Possible coefficient names
-      cand_names <- c(
-        paste0("b_", spvar, ":", moderator),
-        paste0("b_", moderator, ":", spvar)
-      )
+    get_interaction_draws <- function(spvar, moderator, draws, factororno, dataframe) {
+      # For factors, we need to account for the factor levels in the coefficient names
+      if (factororno == "factor") {
+        levels_mod <- levels(dataframe[[moderator]])
+        # Try to find interaction with any factor level
+        cand_names <- c()
+        for (lev in levels_mod) {
+          cand_names <- c(cand_names,
+                         paste0("b_", spvar, ":", moderator, lev),
+                         paste0("b_", moderator, lev, ":", spvar))
+        }
+      } else {
+        # For continuous moderators, use the original logic
+        cand_names <- c(
+          paste0("b_", spvar, ":", moderator),
+          paste0("b_", moderator, ":", spvar)
+        )
+      }
+      
       found <- cand_names[cand_names %in% names(draws)]
       if (length(found) == 0) {
         message("⚠️ No interaction term found between ", spvar, " and ", moderator, ". Using main effect only.")
+        message("Available coefficients: ", paste(names(draws)[grepl("^b_", names(draws))], collapse = ", "))
         return(rep(0, nrow(draws)))
       } else if (length(found) > 1) {
         message("⚠️ Multiple naming conventions found: ", paste(found, collapse = ", "),
                 ". Using the first: ", found[1])
       }
+      message("✅ Found interaction term: ", found[1])
       return(draws[[found[1]]])
     }
     
@@ -298,7 +313,7 @@ brms_master <- function (settings, dataframe, dv=NA, yes_trials=NA, total_trials
         if (coef_int_name %in% names(draws)) {
           slope_draws <- main_draws + draws[[coef_int_name]]
         } else {
-          slope_draws <- main_draws + get_interaction_draws(spvar, paste0(moderator, lev), draws)
+          slope_draws <- main_draws + get_interaction_draws(spvar, moderator, draws, factororno, dataframe)
         }
         
         data.frame(
@@ -335,7 +350,6 @@ brms_master <- function (settings, dataframe, dv=NA, yes_trials=NA, total_trials
       df2 <- df2 %>% mutate(across(setdiff(all_cols, names(.)), ~ NA))
       print("Lets bind some rows!!!!")
       bind_rows(df1, df2)[, all_cols]
-      print("we bount 'em, boy!")
     }
     
     # Merge into results tibble
@@ -405,7 +419,7 @@ brms_master(
              ylabel=args[8], 
              covs=args[2], 
              spvar=args[11],
-            moderator=args[13]
+            moderator=args[13],
             factororno=args[14]
             )
 
