@@ -308,12 +308,26 @@ brms_master <- function (settings, dataframe, dv=NA, yes_trials=NA, total_trials
       
       cond_results <- map_df(seq_along(levels_mod), function(i) {
         lev <- levels_mod[i]
-        coef_int_name <- paste0("b_", spvar, ":", moderator, lev)
-        # fall back to safe interaction search
-        if (coef_int_name %in% names(draws)) {
-          slope_draws <- main_draws + draws[[coef_int_name]]
+        # For factors, brms creates interaction terms for each level (except reference level)
+        # The reference level (usually the first) doesn't get an interaction term
+        if (i == 1) {
+          # Reference level - just main effect
+          slope_draws <- main_draws
         } else {
-          slope_draws <- main_draws + get_interaction_draws(spvar, moderator, draws, factororno, dataframe)
+          # Other levels - main effect + interaction with this level
+          coef_int_name <- paste0("b_", spvar, ":", moderator, lev)
+          if (coef_int_name %in% names(draws)) {
+            slope_draws <- main_draws + draws[[coef_int_name]]
+          } else {
+            # Try alternative naming convention
+            coef_int_name_alt <- paste0("b_", moderator, lev, ":", spvar)
+            if (coef_int_name_alt %in% names(draws)) {
+              slope_draws <- main_draws + draws[[coef_int_name_alt]]
+            } else {
+              message("⚠️ No interaction term found for level ", lev, ". Using main effect only.")
+              slope_draws <- main_draws
+            }
+          }
         }
         
         data.frame(
@@ -328,7 +342,7 @@ brms_master <- function (settings, dataframe, dv=NA, yes_trials=NA, total_trials
       message("Numeric moderator quintiles (", moderator, "): ",
               paste(round(quints, 3), collapse = ", "))
       
-      int_draws <- get_interaction_draws(spvar, moderator, draws)
+      int_draws <- get_interaction_draws(spvar, moderator, draws, factororno, dataframe)
       
       cond_results <- map_df(seq_along(quints), function(i) {
         qval <- quints[i]
@@ -365,7 +379,21 @@ brms_master <- function (settings, dataframe, dv=NA, yes_trials=NA, total_trials
   if (settings!="lognormal_hierarchial" & settings!="gaussian_hierarchial" & settings!= 'ordinal'){
                   waic_result1 <- waic(fit1)
                   loo_result1 <- loo(fit1)
-                  kfold_result1 <- kfold(fit1, K = 10)
+                  
+                  # Try k-fold CV, but catch factor level errors
+                  kfold_result1 <- tryCatch({
+                    # First try with fewer folds to reduce chance of missing factor levels
+                    kfold(fit1, K = 5)
+                  }, error = function(e) {
+                    message("5-fold CV failed, trying with 3 folds: ", e$message)
+                    tryCatch({
+                      kfold(fit1, K = 3)
+                    }, error = function(e2) {
+                      message("K-fold CV failed entirely (likely due to factor level issues): ", e2$message)
+                      message("Skipping k-fold CV for this model.")
+                      NULL
+                    })
+                  })
               
               
                 # Assign estimates and SEs for WAIC
@@ -385,10 +413,18 @@ brms_master <- function (settings, dataframe, dv=NA, yes_trials=NA, total_trials
                 result_df$looic_se <- loo_result1$estimates["looic", "SE"]
               
                 # Assign estimates and SEs for k-fold CV
-                result_df$elpd_kfold <- kfold_result1$estimates["elpd_kfold", "Estimate"]
-                result_df$elpd_kfold_se <- kfold_result1$estimates["elpd_kfold", "SE"]
-                result_df$kfoldic <- kfold_result1$estimates["kfoldic", "Estimate"]
-                result_df$kfoldic_se <- kfold_result1$estimates["kfoldic", "SE"]
+                if (!is.null(kfold_result1)) {
+                  result_df$elpd_kfold <- kfold_result1$estimates["elpd_kfold", "Estimate"]
+                  result_df$elpd_kfold_se <- kfold_result1$estimates["elpd_kfold", "SE"]
+                  result_df$kfoldic <- kfold_result1$estimates["kfoldic", "Estimate"]
+                  result_df$kfoldic_se <- kfold_result1$estimates["kfoldic", "SE"]
+                } else {
+                  # Set to NA if k-fold failed
+                  result_df$elpd_kfold <- NA
+                  result_df$elpd_kfold_se <- NA
+                  result_df$kfoldic <- NA
+                  result_df$kfoldic_se <- NA
+                }
                   }
   print("here comes your results!")
     
