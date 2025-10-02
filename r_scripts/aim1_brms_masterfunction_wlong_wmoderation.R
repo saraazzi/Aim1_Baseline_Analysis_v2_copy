@@ -253,6 +253,10 @@ brms_master <- function (settings, dataframe, dv=NA, yes_trials=NA, total_trials
     )
   })
   
+  result_df <- left_join(result_df, results, by = "var")
+
+
+
   # --------------------------
   # Conditional effects of moderator
   # --------------------------
@@ -372,7 +376,38 @@ brms_master <- function (settings, dataframe, dv=NA, yes_trials=NA, total_trials
   }
   
   # Merge with result_df
-  result_df <- left_join(result_df, results, by = "var")
+  # Add debugging before the left_join()
+  print("=== DEBUGGING JOIN ===")
+  print("result_df$var:")
+  print(result_df$var)
+  print("results$var:")
+  print(results$var)
+  print("Conditional results that should be added:")
+  print(cond_results$var)
+
+  # Use right_join to keep all rows from results, or bind_rows approach
+  result_df <- results %>%
+    left_join(result_df, by = "var") %>%
+    # Fill in the metadata columns for the conditional effects rows
+    mutate(
+      model = coalesce(model, settings),
+      covariates = coalesce(covariates, covs),
+      N = coalesce(N, first(N[!is.na(N)])),
+      num_divergents = coalesce(num_divergents, first(num_divergents[!is.na(num_divergents)]))
+    )
+  # # Merge with result_df
+  # result_df <- left_join(result_df, results, by = "var")
+  
+
+  # Clean up any duplicate probability columns if they exist
+  if ("prob_below_0.x" %in% names(result_df)) {
+    result_df <- result_df %>%
+      mutate(
+        prob_below_0 = coalesce(prob_below_0.x, prob_below_0.y, prob_below_0),
+        prob_above_0 = coalesce(prob_above_0.x, prob_above_0.y, prob_above_0)
+      ) %>%
+      select(-contains(".x"), -contains(".y"))
+  }
   
   ##### Almost done!!! Lets calculate some overall model comparison metrics:
   print("OK lets calculate model comparison metrics... ")
