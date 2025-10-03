@@ -12,17 +12,30 @@ dv_to_lab_organized = {
         'aaq_tot_bl': 'INflexibility (AAQ-II)', 
         'pdi_distress': 'Delusion-Related Distress (PDI)', 
         'pdi_total': 'Delusional Ideation (PDI)', 
-        'pdi_conviction': 'Delusional Conviction (PDI)',
+        'pdi_total_normalized': 'Delusional Ideation (PDI)', 
+        'pdi_conviction': 'Delusional Conviction (PDI - Sum)',
+        'pdi_conviction_avg': 'Delusional Conviction (PDI - Avg)',
+        'pdi_conviction_avg_normalized': 'Delusional Conviction (PDI - Avg)',
+        'pdi_conviction_normalized': 'Delusional Conviction (PDI)',
         'pdi_frequency': 'Delusion Frequency (PDI)', 
+        'pdi_frequency_normalized': 'Delusion Frequency (PDI)',
+        'pdi_distress_normalized': 'Delusion-Related Distress (PDI)',
         'pdi_conviction_avg': 'Average Delusional Conviction (PDI)',
         'pdi_frequency_avg': 'Average Delusional Frequency (PDI)',
         'pdi_distress_avg': 'Average Delusional Distress (PDI)',
         'absorption_tot_bl': 'Absorption (ETAS)', 
         'etas_topdown': 'Absorption (Top-Down)', 
+        'etas_topdown_normalized': 'Absorption (Top-Down)',
         'lshs_total': 'Trait Hallucinatory Predisposition (LSHS)', 
         'baggot_total': 'HPPD Sx Count',
         'persistvis_time': 'HPPD Chronicity',
         'persistvis_duration': 'HPPD Sx Duration',
+        'persistvis_yn': 'HPPD History (Y/N)',
+        "family_hx_psychosis": "Family History of Psychosis (Y/N)",
+        'chr_pos_5plus_weighted': 'Clinical High Risk for Psychosis (YALEPRIME)',
+        'pc_5plus_weighted_count': 'Early Psychosis Sx (YALEPRIME -- 5 Item Weighted)',
+        "pc_5plus_weighted_count_normalized": 'Early Psychosis Sx (YALEPRIME -- 5 Item Weighted)',
+
         'caps_total': 'Trait Hallucinatory Predisposition (CAPS)',
         'caps_distress': 'Hallucinatory Distress (CAPS)',
         'caps_intrusiveness': 'Hallucinatory Intrusiveness (CAPS)',
@@ -45,14 +58,14 @@ dv_to_lab_organized = {
         'caps_tactile': 'CAPS Tactile Experiences',
         'caps_taste': 'CAPS Taste Experiences',
         'caps_talking': 'CAPS Talking Experiences'
-        
         },
 
         # Low RPW
         "low_rpw":
         {'ffmq_total_bl': 'Trait Mindfulness (FFMQ)', 
         'etas_bottomup': 'Absorption (Bottom-Up)', 
-        'asi_tot': 'Aberrant Salience (ASI)'}
+        'asi_tot': 'Aberrant Salience (ASI)',
+        'asi_tot_normalized': 'Aberrant Salience (ASI)'}
     },
 
     ################################################################
