@@ -30,7 +30,7 @@ dv_to_lab_organized = {
         'baggot_total': 'HPPD Sx Count',
         'persistvis_time': 'HPPD Chronicity',
         'persistvis_duration': 'HPPD Sx Duration',
-        'persistvis_yn': 'HPPD History (Y/N)',
+        'persist_vis_yn': 'HPPD History (Y/N)',
         "family_hx_psychosis": "Family History of Psychosis (Y/N)",
         'chr_pos_5plus_weighted': 'Clinical High Risk for Psychosis (YALEPRIME)',
         'pc_5plus_weighted_count': 'Early Psychosis Sx (YALEPRIME -- 5 Item Weighted)',
