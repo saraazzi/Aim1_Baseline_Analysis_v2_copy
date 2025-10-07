@@ -301,15 +301,16 @@ if (args[12] == "long"){
   df_new <- read.csv(file.path("covariate_dfs", paste0("ch_master_",args[2],".csv")))
   
 } else {
-  dat <- read.csv(file.path("covariate_dfs", paste0("df_",args[2],".csv")))
-  var_names <- c("total_trials_0", "total_trials_25", "total_trials_50", "total_trials_75", 
-                 "total_vch_trials_0", "total_vch_trials_25", "total_vch_trials_50", "total_vch_trials_75")
-  
-  print("dropping total_trials from list...")
-  cleaned_column_names <- setdiff(var_names, args[5])
-  
-  print("now drop all the columns in the list from the dataframe... ")
-  df_new <- dat %>% select(-all_of(cleaned_column_names))
+  df_new <- read.csv(file.path("covariate_dfs", paste0("df_",args[2],".csv")))
+  # dat <- read.csv(file.path("covariate_dfs", paste0("df_",args[2],".csv")))
+  # var_names <- c("total_trials_0", "total_trials_25", "total_trials_50", "total_trials_75", 
+  #                "total_vch_trials_0", "total_vch_trials_25", "total_vch_trials_50", "total_vch_trials_75")
+  # 
+  # print("dropping total_trials from list...")
+  # cleaned_column_names <- setdiff(var_names, args[5])
+  # 
+  # print("now drop all the columns in the list from the dataframe... ")
+  # df_new <- dat %>% select(-all_of(cleaned_column_names))
   
   print("if we got here we did it")
 }
