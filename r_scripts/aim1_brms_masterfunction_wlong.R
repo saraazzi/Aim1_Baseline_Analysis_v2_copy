@@ -299,8 +299,11 @@ print("first we now need to read in the dataframe before the call...")
 # If it's a task related variable, use the long df for participants (variable should be all nan for rows we don't want)
 if (args[12] == "long"){
 
-  
-  df_new <- read.csv(file.path("covariate_dfs", paste0("ch_master_",args[2],".csv")))
+  if (grepl("ach|vch", args[3], ignore.case = TRUE)) {
+    df_new <- read.csv(file.path("covariate_dfs", paste0("ch_master_", args[2], ".csv")))
+  } else {
+    df_new <- read.csv(file.path("covariate_dfs", paste0("df_prl", args[2], ".csv")))
+  }
   
 } else {
   df_new <- read.csv(file.path("covariate_dfs", paste0("df_",args[2],".csv")))
