@@ -73,17 +73,34 @@ dv_to_lab_organized = {
     ################################################################
     "prl":
     # High RPW
-    {"high_rpw":{'perseverative_errors': 'PRL Perseverative Errors', 
+    {"high_rpw":
+     
+     {'perseverative_errors': 'PRL Perseverative Errors', 
     'perseverative_errors_log': 'PRL Perseverative Errors (log)',
     'lose_stay_percent': 'PRL Lose-Stay Rate', 
-    'win_switch_percent': 'PRL Win-Switch Rate'}, 
+    'win_switch_percent': 'PRL Win-Switch Rate',
+    'omega': 'PRL Learning Rate (ω)',}, 
 
     # Low RPW
-    "low_rpw":{'regressive_errors': 'PRL JTC Errors', 
+    "low_rpw":
+    
+    {'regressive_errors': 'PRL JTC Errors', 
     'regressive_errors_log': 'PRL JTC Errors (log)', 
     'win_stay_percent': 'PRL Win-Stay Rate', 
     'lose_switch_percent': 'PRL Lose-Switch Rate', 
-    'correct_errors': 'PRL Accuracy'}
+    'correct_errors': 'PRL Accuracy',
+    'beta': 'PRL Decision Noise (β)',
+    'pwPE_negative': 'PRL pwPEs (-)',
+    'pwPE_positive': 'PRL pwPEs (+)',
+    'pwPE_negative_0': 'PRL pwPEs (-) No Reward',
+    'pwPE_positive_0': 'PRL pwPEs (+) No Reward',
+    'pwPE_negative_1': 'PRL pwPEs (-) Reward',
+    'pwPE_positive_1': 'PRL pwPEs (+) Reward',
+    'pwPE_negative_correct': 'PRL pwPEs (-) Correct Choice',
+    'pwPE_positive_correct': 'PRL pwPEs (+) Correct Choice',
+    'pwPE_negative_incorrect': 'PRL pwPEs (-) Incorrect Choice',
+    'pwPE_positive_incorrect': 'PRL pwPEs (+) Incorrect Choice'
+    }
     },
 
 
@@ -122,7 +139,8 @@ dv_to_lab_organized = {
         'ach_pwPE_negative_75': 'ACH pwPEs (-) 75% Trials',
         'ach_pwPE_positive_75': 'ACH pwPEs (+) 75% Trials',
         'ach_pwPE_negative_present': 'ACH pwPEs (-) Target Present',
-        'ach_pwPE_positive_present': 'ACH pwPEs (+) Target Present'}
+        'ach_pwPE_positive_present': 'ACH pwPEs (+) Target Present',
+        }
         },
 
 
