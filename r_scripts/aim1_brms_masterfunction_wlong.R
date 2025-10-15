@@ -302,7 +302,7 @@ if (args[12] == "long"){
   if (grepl("ach|vch", args[3], ignore.case = TRUE)) {
     df_new <- read.csv(file.path("covariate_dfs", paste0("ch_master_", args[2], ".csv")))
   } else {
-    df_new <- read.csv(file.path("covariate_dfs", paste0("df_prl", args[2], ".csv")))
+    df_new <- read.csv(file.path("covariate_dfs", paste0("df_prl_", args[2], ".csv")))
   }
   
 } else {
