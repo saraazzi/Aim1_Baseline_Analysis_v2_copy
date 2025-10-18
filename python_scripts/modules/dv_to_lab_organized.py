@@ -182,6 +182,16 @@ dv_to_lab_organized = {
         'vch_pwPE_positive_75': 'VCH pwPEs (+) 75% Trials',
         'vch_pwPE_negative_present': 'VCH pwPEs (-) Target Present',
         'vch_pwPE_positive_present': 'VCH pwPEs (+) Target Present'}
+        },
+
+    
+    ################################################################
+    ##### IVs
+    ################################################################
+    "ivs":{
+        "vasdose_bl": "Last SP Dose (Subjective VAS)",
+        "motivation": "Reason for SP use",
+        "psyched_lastuse_dose": "Last SP Dose (5 pt rating)",
         }
 }
 # Variable graveyard
