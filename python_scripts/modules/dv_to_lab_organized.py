@@ -36,7 +36,7 @@ dv_to_lab_organized = {
         'pc_5plus_weighted_count': 'Early Psychosis Sx (YALEPRIME -- 5 Item Weighted)',
         "pc_5plus_weighted_count_normalized": 'Early Psychosis Sx (YALEPRIME -- 5 Item Weighted)',
 
-        'caps_total': 'Trait Hallucinatory Predisposition (CAPS)',
+        'caps_total': 'Anomalous Percepts in Past Month (CAPS)',
         'caps_distress': 'Hallucinatory Distress (CAPS)',
         'caps_intrusiveness': 'Hallucinatory Intrusiveness (CAPS)',
         'caps_frequency': 'Hallucinatory Frequency (CAPS)',
