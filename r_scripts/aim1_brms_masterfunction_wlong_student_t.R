@@ -119,8 +119,8 @@ brms_master <- function (settings, dataframe, dv=NA, yes_trials=NA, total_trials
   draws <- as_draws_df(fit1)
   write_csv(draws, file.path(settings, covs, posterior_draws_dir, paste0(dv, "_draws.csv")))
 
-  # print("saving the fit...")
-  # save(fit1, file = file.path(settings, covs, fit_dir, paste0(dv,"_fit.RData")))
+  print("saving the fit...")
+  save(fit1, file = file.path(settings, covs, fit_dir, paste0(dv,"_fit.RData")))
 
   print("nabbing summary...")
   summarized <- summary(fit1)
@@ -245,12 +245,22 @@ brms_master <- function (settings, dataframe, dv=NA, yes_trials=NA, total_trials
                 result_df$p_loo_se <- loo_result1$estimates["p_loo", "SE"]
                 result_df$looic <- loo_result1$estimates["looic", "Estimate"]
                 result_df$looic_se <- loo_result1$estimates["looic", "SE"]
+
+                # Check pareto k diagnostics and save vector as a CSV
+                pareto_k_values <- loo_result1$diagnostics$pareto_k
+                write.csv(pareto_k_values, file = file.path(settings, covs, convergence_dir, paste0(dv,"_pareto_k_values_t_test.csv")), row.names = FALSE)
               
                 # Assign estimates and SEs for k-fold CV
                 result_df$elpd_kfold <- kfold_result1$estimates["elpd_kfold", "Estimate"]
                 result_df$elpd_kfold_se <- kfold_result1$estimates["elpd_kfold", "SE"]
                 result_df$kfoldic <- kfold_result1$estimates["kfoldic", "Estimate"]
                 result_df$kfoldic_se <- kfold_result1$estimates["kfoldic", "SE"]
+                  } else {
+                    print("gah annoying so lets just save the pareto k values and skip the rest...")
+                    loo_result1 <- loo(fit1)
+                    # Check pareto k diagnostics and save vector as a CSV
+                    pareto_k_values <- loo_result1$diagnostics$pareto_k
+                    write.csv(pareto_k_values, file = file.path(settings, covs, convergence_dir, paste0(dv,"_pareto_k_values_t_test.csv")), row.names = FALSE)
                   }
   print("here comes your results!")
     
