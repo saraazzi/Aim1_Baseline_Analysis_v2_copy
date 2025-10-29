@@ -41,7 +41,7 @@ baddfs = []
 failedpaths = []
 errors = []
 
-for setting in ["binomial_hierarchial","gaussian_norm"]:
+for setting in ["gaussian_norm","student_t","ordinal","binomial_hierarchial"]:
     for x in vars:
         try:
             for y in [file for file in os.listdir(f"/vast/palmer/scratch/al_powers/msg74/aim1_baseline_final/{setting}/{x}/results/summary_dfs") if '.csv' in file]:

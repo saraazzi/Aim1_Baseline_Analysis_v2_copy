@@ -83,7 +83,37 @@ brms_master <- function (settings, dataframe, dv=NA, yes_trials=NA, total_trials
     fam_to_use = gaussian(link = "identity")
     dataframe <- dataframe[complete.cases(dataframe[[dv]]), ]
   }
+
+    else if (settings == "student_t"){
+    formula_str <- paste0(dv," ~ ",sp_and_covs)
+    fam_to_use = student(link = "identity")
+    dataframe <- dataframe[complete.cases(dataframe[[dv]]), ]
+  }
   
+  else if (settings == "student_t_hierarchial"){
+    formula_str <- paste0(dv," ~ ",sp_and_covs," + (1|record_id)")
+    fam_to_use = student(link = "identity")
+    dataframe <- dataframe[complete.cases(dataframe[[dv]]), ]
+  }
+
+  else if (settings == "student_t_lognormal_hierarchial"){
+    formula_str <- paste0(dv," ~ ",sp_and_covs," + (1|record_id)")
+    fam_to_use = student(link = "identity")
+    # log transform dv after dropping 0s
+    dataframe <- dataframe[dataframe[[dv]] > 0, ]
+
+    dataframe[[dv]] <- log(dataframe[[dv]])
+    dataframe <- dataframe[complete.cases(dataframe[[dv]]), ]
+  } else if (settings == "student_t_lognormal_norm"){
+    print("We found the lognormal_student_norm!")
+    formula_str <- paste0(dv," ~ ",sp_and_covs)
+    fam_to_use = student(link = "identity")
+    # log transform dv after dropping 0s
+    dataframe <- dataframe[dataframe[[dv]] > 0, ]
+    dataframe[[dv]] <- log(dataframe[[dv]])
+    dataframe <- dataframe[complete.cases(dataframe[[dv]]), ]
+    dataframe[[dv]] <- abs(dataframe[[dv]])
+  }
   
   model_formula <- bf(as.formula(formula_str))
 
@@ -165,7 +195,7 @@ brms_master <- function (settings, dataframe, dv=NA, yes_trials=NA, total_trials
           if (settings == 'binomial_hierarchial' | settings == 'binomial_norm'){
             dataframe$detection_prob <- (dataframe[[yes_trials]]/dataframe[[total_trials]])
             
-          } else if (settings == 'gaussian_hierarchial' | settings == 'gaussian_norm' | settings == 'lognormal_norm'){
+          } else if (settings == 'gaussian_hierarchial' | settings == 'gaussian_norm' | settings == 'lognormal_norm'| settings == 'student_t'){
             print(paste0("Settings are ",settings," and dv is ",dv," so we assign the column to detection_prob"))
             dataframe$detection_prob <- dataframe[[dv]]
             
@@ -248,7 +278,7 @@ brms_master <- function (settings, dataframe, dv=NA, yes_trials=NA, total_trials
 
                 # Check pareto k diagnostics and save vector as a CSV
                 pareto_k_values <- loo_result1$diagnostics$pareto_k
-                write.csv(pareto_k_values, file = file.path(settings, covs, convergence_dir, paste0(dv,"_pareto_k_values_no_t.csv")), row.names = FALSE)
+                write.csv(pareto_k_values, file = file.path(settings, covs, convergence_dir, paste0(dv,"_pareto_k_values.csv")), row.names = FALSE)
 
                 # Assign estimates and SEs for k-fold CV
                 result_df$elpd_kfold <- kfold_result1$estimates["elpd_kfold", "Estimate"]
@@ -260,7 +290,7 @@ brms_master <- function (settings, dataframe, dv=NA, yes_trials=NA, total_trials
                     loo_result1 <- loo(fit1)
                     # Check pareto k diagnostics and save vector as a CSV
                     pareto_k_values <- loo_result1$diagnostics$pareto_k
-                    write.csv(pareto_k_values, file = file.path(settings, covs, convergence_dir, paste0(dv,"_pareto_k_values_no_t.csv")), row.names = FALSE)
+                    write.csv(pareto_k_values, file = file.path(settings, covs, convergence_dir, paste0(dv,"_pareto_k_values.csv")), row.names = FALSE)
                   }
   print("here comes your results!")
     
