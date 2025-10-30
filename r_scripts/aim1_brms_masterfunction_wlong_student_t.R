@@ -83,6 +83,16 @@ brms_master <- function (settings, dataframe, dv=NA, yes_trials=NA, total_trials
     fam_to_use = student(link = "identity")
     dataframe <- dataframe[complete.cases(dataframe[[dv]]), ]
   }
+  else if (settings == "negbinomial"){
+    formula_str <- paste0(dv," ~ ",sp_and_covs)
+    fam_to_use = negbinomial()
+    dataframe <- dataframe[complete.cases(dataframe[[dv]]), ]
+  }
+  else if (settings == "zero_inflated_poisson"){
+    formula_str <- paste0(dv," ~ ",sp_and_covs)
+    fam_to_use = zero_inflated_poisson()
+    dataframe <- dataframe[complete.cases(dataframe[[dv]]), ]
+  }
   
   
   model_formula <- bf(as.formula(formula_str))
@@ -153,7 +163,7 @@ brms_master <- function (settings, dataframe, dv=NA, yes_trials=NA, total_trials
   ### Plot the actual effect -- 
   
   # ugh I'm lazy so only plot if it's something that we know will work
-  if (settings!="lognormal_hierarchial" & settings!="gaussian_hierarchial" & settings != 'lognormal_norm' & settings!= 'ordinal'){
+  if (settings!="lognormal_hierarchial" & settings!="gaussian_hierarchial" & settings != 'lognormal_norm' & settings!= 'ordinal' & settings!= "zero_inflated_poisson" & settings!= "negbinomial"){
     print("Now we're plotting!")
     
           g <- plot(conditional_effects(fit1),ask=F)
@@ -224,7 +234,7 @@ brms_master <- function (settings, dataframe, dv=NA, yes_trials=NA, total_trials
   
   ##### Almost done!!! Lets calculate some overall model comparison metrics:
   print("OK lets calculate model comparison metrics... ")
-  if (settings!="lognormal_hierarchial" & settings!="gaussian_hierarchial" & settings!= 'ordinal'){
+  if (settings!="lognormal_hierarchial" & settings!="gaussian_hierarchial" & settings!= 'ordinal' & settings !="zero_inflated_poisson" & settings!= "negbinomial"){
                   waic_result1 <- waic(fit1)
                   loo_result1 <- loo(fit1)
                   kfold_result1 <- kfold(fit1, K = 10)

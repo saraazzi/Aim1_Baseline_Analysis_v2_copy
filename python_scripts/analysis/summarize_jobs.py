@@ -13,6 +13,7 @@ mods = sys.argv[1:] # nab everying after the first trailing argument
 ### Name the directories we're analyzing today
 listnamesdict = {}
 listnamesdict["basic"] = ['covariateslife', 'covariatesyear', 'covariates6month', 'covariatesmonth', 'covariatesrecency'] 
+listnamesdict["stripped"] = ["life_stripped", "year_stripped", "sixmonth_stripped", "month_stripped", "recency_stripped",]
 listnamesdict["interxn"] = ['covariateslife_stress', 'covariatesyear_stress', 'covariates6month_stress', 'covariatesmonth_stress', 'covariatesrecency_stress', 
            'covariateslife_asi', 'covariatesyear_asi', 'covariates6month_asi', 'covariatesmonth_asi', 'covariatesrecency_asi', 
            'covariateslife_dose', 'covariates_recency_dose', 'covariateslife_recency', 'covariateslife_recency_dose', 
