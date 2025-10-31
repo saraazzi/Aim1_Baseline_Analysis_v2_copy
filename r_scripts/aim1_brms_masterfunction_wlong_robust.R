@@ -8,7 +8,7 @@
 ####################################################################################################################################################################
 ####################################################################################################################################################################
 
-# .libPaths(c("~/R/4.2", .libPaths())) # Allows R to fall back to my personal lib for dependencies mccleary doesnt have
+.libPaths(c("~/R/4.2", .libPaths())) # Allows R to fall back to my personal lib for dependencies mccleary doesnt have
 
 args = commandArgs(trailingOnly = TRUE) # Get all the arguments left in terminal after calling the script
 print(args[9])
@@ -23,6 +23,11 @@ library(zoo)
 library(bayesplot)
 library(rstan)
 library(posterior)
+
+.libPaths(c("~/R/4.2", .libPaths())) # Allows R to fall back to my personal lib for dependencies mccleary doesnt have
+library(performance)
+library(DHARMa)
+
 
 
 ### set BMRS constants
@@ -129,6 +134,17 @@ brms_master <- function (settings, dataframe, dv=NA, yes_trials=NA, total_trials
     fam_to_use = bernoulli(link="logit")
     dataframe <- dataframe[complete.cases(dataframe[[dv]]), ]
   }
+    else if (settings == "zero_inflated_beta"){
+      formula_str <- paste0(dv," ~ ",sp_and_covs)
+      fam_to_use = zero_inflated_beta()
+      dataframe <- dataframe[complete.cases(dataframe[[dv]]), ]
+    }
+    
+    else if (settings == "zero_inflated_beta_hierarchial"){
+      formula_str <- paste0(dv," ~ ",sp_and_covs," + (1|record_id)")
+      fam_to_use = zero_inflated_beta()
+      dataframe <- dataframe[complete.cases(dataframe[[dv]]), ]
+    }
   
   model_formula <- bf(as.formula(formula_str))
 
@@ -203,10 +219,15 @@ brms_master <- function (settings, dataframe, dv=NA, yes_trials=NA, total_trials
   ggsave(file.path(settings, covs, diagnostic_dir, paste0(dv,"_error_scatter_vs_x.png")), plot = x_residuals_plot, width = 10, height = 8, dpi = 800)
 
   print("y residuals...")
-  y_residuals_plot <- pp_check(fit1, type = "error_scatter_avg", size = 1.1, y = spvar)
+  y_residuals_plot <- pp_check(fit1, type = "error_scatter_avg", size = 1.1)
   ggsave(file.path(settings, covs, diagnostic_dir, paste0(dv,"_error_scatter_vs_y.png")), plot = y_residuals_plot, width = 10, height = 8, dpi = 800)
 
   # ### Plot the actual effect --
+  print("making and mcmc_plot!")
+  interval_plot <- mcmc_plot(fit1)
+
+  # Save it tothe plotting path
+  ggsave(file.path(settings, covs, vis_dir, paste0(dv,'_plot.png')), plot = interval_plot, width = 8, height = 6, units = "in", dpi = 600)
 
   # # ugh I'm lazy so only plot if it's something that we know will work
   # if (settings!="lognormal_hierarchial" & settings!="gaussian_hierarchial" & settings != 'lognormal_norm' & settings!= 'ordinal' & settings!= 'negbinomial'  & settings!= 'zero_inflated_poisson'){
@@ -284,15 +305,296 @@ brms_master <- function (settings, dataframe, dv=NA, yes_trials=NA, total_trials
   print("here comes your results!")
     
   write.csv(result_df, file.path(settings, covs, summary_dir, paste0(dv,'.csv')), row.names = FALSE)
-  
-  ##### Almost done!!! Lets calculate some overall model comparison metrics:
-
     
   ##### Almost done!!! Lets calculate some overall model comparison metrics:
-  print("OK lets calculate model comparison metrics... ")
+  print("OK lets calculate model comparison metrics and diagnostics... ")
   
   # Initialize diagnostics list
   diagnostics_list <- list()
+  diagnostics_list$dv <- dv
+  diagnostics_list$model <- settings
+  diagnostics_list$covariates <- covs
+  diagnostics_list$N <- nobs(fit1)
+  diagnostics_list$spvar <- spvar
+  
+  # Create DHARMa residuals object once (we'll use it for multiple tests)
+  print("Creating DHARMa residuals object...")
+  sim_residuals <- NULL
+  tryCatch({
+    sim_residuals <- createDHARMa(
+      simulatedResponse = t(posterior_predict(fit1, ndraws = 250)),
+      observedResponse = fit1$data[[dv]],
+      fittedPredictedResponse = apply(posterior_predict(fit1, ndraws = 250), 2, median)
+    )
+    print("DHARMa residuals object created successfully")
+  }, error = function(e) {
+    print(paste0("Failed to create DHARMa residuals: ", e$message))
+  })
+  
+  # Calculate heteroscedasticity using DHARMa (preferred method)
+  print("Checking heteroscedasticity with DHARMa...")
+  if (!is.null(sim_residuals)) {
+    tryCatch({
+      # Test for heteroscedasticity against fitted values
+      hetero_test <- testDispersion(sim_residuals, plot = FALSE)
+      diagnostics_list$dharma_heteroscedasticity_pval <- hetero_test$p.value
+      print(paste0("DHARMa heteroscedasticity p-value: ", round(hetero_test$p.value, 3)))
+      
+      if (hetero_test$p.value < 0.05) {
+        print("WARNING: Potential heteroscedasticity detected (p < 0.05)!")
+      }
+    }, error = function(e) {
+      print(paste0("DHARMa heteroscedasticity test failed: ", e$message))
+      diagnostics_list$dharma_heteroscedasticity_pval <- NA
+    })
+  } else {
+    diagnostics_list$dharma_heteroscedasticity_pval <- NA
+  }
+  
+  # Also try performance package heteroscedasticity as backup
+  print("Checking heteroscedasticity with performance package...")
+  tryCatch({
+    scedasticity_results <- check_heteroscedasticity(fit1)
+    scedasticity_str <- capture.output(print(scedasticity_results))
+    scedasticity_str <- paste(scedasticity_str, collapse = " ")
+    
+    # Check if the test actually ran (vs. just saying it doesn't work)
+    if (grepl("currently only works", scedasticity_str, ignore.case = TRUE)) {
+      print("Performance heteroscedasticity test not available for this family")
+      diagnostics_list$performance_heteroscedasticity_pval <- NA
+    } else {
+      # Extract p-value between "p = " and ")"
+      p_match <- regmatches(scedasticity_str, regexpr("p = [0-9.e-]+", scedasticity_str))
+      if (length(p_match) > 0) {
+        p_val <- as.numeric(sub("p = ", "", p_match))
+        diagnostics_list$performance_heteroscedasticity_pval <- p_val
+      } else {
+        diagnostics_list$performance_heteroscedasticity_pval <- NA
+      }
+    }
+  }, error = function(e) {
+    print(paste0("Performance heteroscedasticity check failed: ", e$message))
+    diagnostics_list$performance_heteroscedasticity_pval <- NA
+  })
+  
+  # Calculate error scatter vs X (spvar) correlation
+  print("Calculating error scatter vs X correlation...")
+  tryCatch({
+    errors_x <- pp_check(fit1, type = "error_scatter_avg_vs_x", size = 1.1, x = spvar)
+    errors_x_data <- errors_x$data
+    
+    if ("x" %in% names(errors_x_data) && "y" %in% names(errors_x_data)) {
+      cor_x <- cor(errors_x_data$x, errors_x_data$y, use = "complete.obs")
+      if (!is.na(cor_x) && is.finite(cor_x)) {
+        diagnostics_list$error_scatter_avg_vs_x_cor <- abs(cor_x)
+      } else {
+        diagnostics_list$error_scatter_avg_vs_x_cor <- NA
+      }
+    } else {
+      diagnostics_list$error_scatter_avg_vs_x_cor <- NA
+    }
+  }, error = function(e) {
+    print(paste0("Error scatter vs X failed: ", e$message))
+    diagnostics_list$error_scatter_avg_vs_x_cor <- NA
+  })
+  
+  # Calculate error scatter vs Y correlation
+  print("Calculating error scatter vs Y correlation...")
+  tryCatch({
+    y <- fit1$data[[dv]]
+    epred <- posterior_epred(fit1, ndraws = 100)
+    avg_pred <- colMeans(epred)
+    avg_error <- avg_pred - y
+    
+    cor_y <- cor(y, avg_error, use = "complete.obs")
+    if (!is.na(cor_y) && is.finite(cor_y)) {
+      diagnostics_list$error_scatter_avg_vs_y_cor <- abs(cor_y)
+    } else {
+      diagnostics_list$error_scatter_avg_vs_y_cor <- NA
+    }
+  }, error = function(e) {
+    print(paste0("Error scatter vs Y failed: ", e$message))
+    diagnostics_list$error_scatter_avg_vs_y_cor <- NA
+  })
+  
+  # Calculate posterior correlations with spvar
+  print("Computing posterior correlations with spvar...")
+  tryCatch({
+    # Extract posterior draws (already done above, but included here for clarity)
+    draws <- as_draws_df(fit1)
+    
+    # Get spvar name with b_ prefix
+    spvar_name <- paste0("b_", spvar)
+    
+    # Get all fixed effect names
+    fixed_names <- grep("^b_", names(draws), value = TRUE)
+    
+    if (spvar_name %in% fixed_names) {
+      other_vars <- setdiff(fixed_names, spvar_name)
+      
+      # Track correlated variables (|r| > 0.7)
+      correlated_vars <- c()
+      
+      for (var in other_vars) {
+        # Calculate Pearson's r
+        r <- cor(draws[[spvar_name]], draws[[var]], use = "complete.obs")
+        
+        # Track if highly correlated
+        if (!is.na(r) && abs(r) > 0.7) {
+          var_clean <- gsub("^b_", "", var)
+          correlated_vars <- c(correlated_vars, paste0(var_clean, "(", round(r, 2), ")"))
+        }
+      }
+      
+      # Store correlated variables
+      if (length(correlated_vars) > 0) {
+        diagnostics_list$correlated_variables <- paste(correlated_vars, collapse = "; ")
+      } else {
+        diagnostics_list$correlated_variables <- ""
+      }
+    } else {
+      diagnostics_list$correlated_variables <- NA
+    }
+  }, error = function(e) {
+    print(paste0("Posterior correlations failed: ", e$message))
+    diagnostics_list$correlated_variables <- NA
+  })
+  
+  # Check linearity assumption using marginal model plot
+  print("Checking linearity assumption...")
+  tryCatch({
+    # Define the marginal model plot function
+    mmp_brm <- function(object, x = NULL, prob = 0.95, size = 0.8, 
+                        plot_pi = FALSE, jitter = FALSE, 
+                        smooth_method = "auto") {
+      dat <- object$data
+      post_mu <- fitted(object, scale = "response")
+      colnames(post_mu) <- c("mu", "mu_se", "lwr_ci", "upr_ci")
+      df_plot <- cbind(dat, post_mu)
+      if (is.null(x)) {
+        lin_pred <- fitted(object, scale = "linear")
+        df_plot$lin_pred <- lin_pred[ , 1]
+        x <- "lin_pred"
+      }
+      x_sd <- sd(df_plot[[x]])
+      p <- ggplot(aes_string(x = paste0("`", x, "`"), 
+                             y = paste0("`", names(dat)[1], "`")), data = df_plot) + 
+        # Add a layer of predictive intervals
+        geom_ribbon(aes(ymin = predict(loess(as.formula(paste("lwr_ci ~", x)), 
+                                             data = df_plot)), 
+                        ymax = predict(loess(as.formula(paste("upr_ci ~", x)), 
+                                             data = df_plot))), 
+                    fill = "skyblue", alpha = 0.3) + 
+        geom_smooth(aes(y = mu, col = "Model"), se = FALSE, 
+                    method = smooth_method) + 
+        geom_smooth(aes(col = "Data"), se = FALSE, linetype = "dashed", 
+                    method = smooth_method) + 
+        theme_minimal() +
+        theme(legend.position = "bottom") + 
+        scale_color_manual(values = c("red", "blue"), name = "") +
+        labs(title = paste0("Marginal Model Plot: ", dv),
+             subtitle = "Comparing model predictions (solid) to data smooth (dashed)")
+      if (jitter) {
+        p <- p + geom_jitter(size = size, width = x_sd * .1, height = .02)
+      } else {
+        p <- p + geom_point(size = size, alpha = 0.3)
+      }
+      if (plot_pi) {
+        pi <- predictive_interval(object, prob = prob)
+        colnames(pi) <- c("lwr_pi", "upr_pi")
+        df_plot <- cbind(df_plot, pi)
+        p <- p + geom_smooth(aes(y = upr_pi), data = df_plot, linetype = "longdash", 
+                             se = FALSE, size = 0.5, col = "green", 
+                             method = smooth_method) + 
+          geom_smooth(aes(y = lwr_pi), data = df_plot, linetype = "longdash", 
+                      se = FALSE, size = 0.5, col = "green", 
+                      method = smooth_method)
+      }
+      p
+    }
+    
+    # Create the marginal model plot using spvar as predictor
+    linearity_plot <- mmp_brm(fit1, x = spvar, size = 0.8, jitter = FALSE)
+    
+    # Save the plot
+    ggsave(file.path(settings, covs, diagnostic_dir, paste0(dv,"_linearity_check.png")), 
+           plot = linearity_plot, width = 10, height = 8, dpi = 800)
+    
+    # Calculate correlation between model predictions and data smooth as a metric
+    dat <- fit1$data
+    post_mu <- fitted(fit1, scale = "response")
+    df_check <- data.frame(
+      x = dat[[spvar]],
+      y = dat[[dv]],
+      mu = post_mu[, "Estimate"]
+    )
+    
+    # Get smooths
+    model_smooth <- predict(loess(mu ~ x, data = df_check))
+    data_smooth <- predict(loess(y ~ x, data = df_check))
+    
+    linearity_cor <- cor(model_smooth, data_smooth, use = "complete.obs")
+    
+    if (!is.na(linearity_cor) && is.finite(linearity_cor)) {
+      diagnostics_list$linearity_check_cor <- linearity_cor
+      print(paste0("Linearity check correlation: ", round(linearity_cor, 3)))
+      if (linearity_cor < 0.95) {
+        print("WARNING: Low correlation between model and data smooth - possible nonlinearity!")
+      }
+    } else {
+      diagnostics_list$linearity_check_cor <- NA
+    }
+    
+  }, error = function(e) {
+    print(paste0("Linearity check failed: ", e$message))
+    diagnostics_list$linearity_check_cor <- NA
+  })
+
+  # Check distributional assumption with DHARMa
+  print("Checking distributional assumption with DHARMa...")
+  if (!is.null(sim_residuals)) {
+    tryCatch({
+      # Create and save QQ plot using DHARMa's built-in function
+      png(file.path(settings, covs, diagnostic_dir, paste0(dv,"_qq_plot.png")), 
+          width = 10, height = 8, units = "in", res = 800)
+      plotQQunif(sim_residuals, 
+                 main = paste0("QQ Plot: ", dv),
+                 testDispersion = FALSE,
+                 testOutliers = FALSE,
+                 testUniformity = TRUE)
+      dev.off()
+      
+      # Run formal tests
+      uniformity_test <- testUniformity(sim_residuals, plot = FALSE)
+      dispersion_test <- testDispersion(sim_residuals, plot = FALSE)
+      outlier_test <- testOutliers(sim_residuals, plot = FALSE)
+      
+      # Store test results
+      diagnostics_list$dharma_uniformity_pval <- uniformity_test$p.value
+      diagnostics_list$dharma_dispersion_pval <- dispersion_test$p.value
+      diagnostics_list$dharma_outlier_pval <- outlier_test$p.value
+      
+      print(paste0("DHARMa uniformity test p-value: ", round(uniformity_test$p.value, 3)))
+      print(paste0("DHARMa dispersion test p-value: ", round(dispersion_test$p.value, 3)))
+      
+      if (uniformity_test$p.value < 0.05) {
+        print("WARNING: Residuals deviate from expected distribution (uniformity test p < 0.05)!")
+      }
+      if (dispersion_test$p.value < 0.05) {
+        print("WARNING: Potential over/under-dispersion detected (p < 0.05)!")
+      }
+      
+    }, error = function(e) {
+      print(paste0("DHARMa diagnostics failed: ", e$message))
+      diagnostics_list$dharma_uniformity_pval <- NA
+      diagnostics_list$dharma_dispersion_pval <- NA
+      diagnostics_list$dharma_outlier_pval <- NA
+    })
+  } else {
+    diagnostics_list$dharma_uniformity_pval <- NA
+    diagnostics_list$dharma_dispersion_pval <- NA
+    diagnostics_list$dharma_outlier_pval <- NA
+  }
   
   # Try WAIC
   print("Attempting WAIC calculation...")
@@ -308,12 +610,17 @@ brms_master <- function (settings, dataframe, dv=NA, yes_trials=NA, total_trials
     )
   }, error = function(e) {
     print(paste0("WAIC failed: ", e$message))
-    NULL
+    list(
+      elpd_waic = NA,
+      elpd_waic_se = NA,
+      p_waic = NA,
+      p_waic_se = NA,
+      waic = NA,
+      waic_se = NA
+    )
   })
   
-  if (!is.null(waic_result)) {
-    diagnostics_list <- c(diagnostics_list, waic_result)
-  }
+  diagnostics_list <- c(diagnostics_list, waic_result)
   
   # Try LOO
   print("Attempting LOO calculation...")
@@ -321,10 +628,22 @@ brms_master <- function (settings, dataframe, dv=NA, yes_trials=NA, total_trials
     loo_calc <- loo(fit1)
     
     # Save pareto k values
+    print("LOO worked -- lets get the pareto-k values")
     pareto_k_values <- loo_calc$diagnostics$pareto_k
     write.csv(pareto_k_values, 
-              file = file.path(settings, covs, convergence_dir, paste0(dv,"_pareto_k_values.csv")), 
+              file = file.path(settings, covs, diagnostic_dir, paste0(dv,"_pareto_k_values.csv")), 
               row.names = FALSE)
+    
+    # Count problematic pareto k values
+    n_pareto_above_0.5 <- sum(pareto_k_values > 0.5, na.rm = TRUE)
+    n_pareto_above_0.7 <- sum(pareto_k_values > 0.7, na.rm = TRUE)
+    
+    print(paste0("Number of Pareto k > 0.5: ", n_pareto_above_0.5))
+    print(paste0("Number of Pareto k > 0.7: ", n_pareto_above_0.7))
+    
+    if (n_pareto_above_0.7 > 0) {
+      print(paste0("WARNING: ", n_pareto_above_0.7, " observations have Pareto k > 0.7 (unreliable LOO estimates)!"))
+    }
     
     list(
       elpd_loo = loo_calc$estimates["elpd_loo", "Estimate"],
@@ -332,16 +651,25 @@ brms_master <- function (settings, dataframe, dv=NA, yes_trials=NA, total_trials
       p_loo = loo_calc$estimates["p_loo", "Estimate"],
       p_loo_se = loo_calc$estimates["p_loo", "SE"],
       looic = loo_calc$estimates["looic", "Estimate"],
-      looic_se = loo_calc$estimates["looic", "SE"]
+      looic_se = loo_calc$estimates["looic", "SE"],
+      n_pareto_k_above_0.5 = n_pareto_above_0.5,
+      n_pareto_k_above_0.7 = n_pareto_above_0.7
     )
   }, error = function(e) {
     print(paste0("LOO failed: ", e$message))
-    NULL
+    list(
+      elpd_loo = NA,
+      elpd_loo_se = NA,
+      p_loo = NA,
+      p_loo_se = NA,
+      looic = NA,
+      looic_se = NA,
+      n_pareto_k_above_0.5 = NA,
+      n_pareto_k_above_0.7 = NA
+    )
   })
   
-  if (!is.null(loo_result)) {
-    diagnostics_list <- c(diagnostics_list, loo_result)
-  }
+  diagnostics_list <- c(diagnostics_list, loo_result)
   
   # Try k-fold CV
   print("Attempting k-fold cross-validation...")
@@ -355,30 +683,26 @@ brms_master <- function (settings, dataframe, dv=NA, yes_trials=NA, total_trials
     )
   }, error = function(e) {
     print(paste0("k-fold failed: ", e$message))
-    NULL
+    list(
+      elpd_kfold = NA,
+      elpd_kfold_se = NA,
+      kfoldic = NA,
+      kfoldic_se = NA
+    )
   })
   
-  if (!is.null(kfold_result)) {
-    diagnostics_list <- c(diagnostics_list, kfold_result)
-  }
+  diagnostics_list <- c(diagnostics_list, kfold_result)
   
   # Create diagnostics dataframe from whatever succeeded
-  if (length(diagnostics_list) > 0) {
-    diagnostics_df <- as.data.frame(diagnostics_list)
-    diagnostics_df$dv <- dv
-    diagnostics_df$model <- settings
-    diagnostics_df$covariates <- covs
-    diagnostics_df$N <- nobs(fit1)
-    
-    # Save diagnostics separately
-    write.csv(diagnostics_df, 
-              file = file.path(settings, covs, diagnostic_dir, paste0(dv,'_diagnostics.csv')), 
-              row.names = FALSE)
-    print(paste0("Diagnostics saved for ", dv))
-  } else {
-    print("WARNING: All model comparison metrics failed!")
-  }
-    
+  print("Creating diagnostics dataframe...")
+  diagnostics_df <- as.data.frame(diagnostics_list, stringsAsFactors = FALSE)
+  
+  # Save diagnostics separately
+  write.csv(diagnostics_df, 
+            file = file.path(settings, covs, diagnostic_dir, paste0(dv,'_diagnostics.csv')), 
+            row.names = FALSE)
+  print(paste0("Diagnostics saved for ", dv))
+  print(paste0("Diagnostics columns: ", paste(names(diagnostics_df), collapse = ", ")))
   
   # ### Save the df also to one master file where we could potentially rapidly concatenate everything
   # write.csv(result_df,paste('  /home/msg74/sobp_brms/brms_final_results/',dv,"_",settings,"_",covs,'.csv',sep=""),row.names = FALSE)
