@@ -27,6 +27,8 @@ library(posterior)
 .libPaths(c("~/R/4.2", .libPaths())) # Allows R to fall back to my personal lib for dependencies mccleary doesnt have
 library(performance)
 library(DHARMa)
+library(DHARMa.helpers) # to install need to install.packages("remotes") and then remotes::install_github("Pakillo/DHARMa.helpers")
+
 
 
 
@@ -317,15 +319,15 @@ brms_master <- function (settings, dataframe, dv=NA, yes_trials=NA, total_trials
   diagnostics_list$N <- nobs(fit1)
   diagnostics_list$spvar <- spvar
   
-  # Create DHARMa residuals object once (we'll use it for multiple tests)
+  # Create DHARMa residuals object once (we'll use it for multiple tests). See https://frodriguezsanchez.net/post/using-dharma-to-check-bayesian-models-fitted-with-brms/ for 
+  # using DHARMa with brms
+  # DHARMa generates residuals by simulating many new datasets using the fitted model parameterss poster samples depending on your setup.
+  # For each observed data point, DHARMa simulates predicted outcomes under the fitted model, then calculates the proportion of simulated outcomes that are less than or equal to the actual observed value. 
+  # This proportion becomes the scaled (quantile) residual for each observation, and DHARMa summarizes these residuals to assess overall model fit and potential problems.
   print("Creating DHARMa residuals object...")
   sim_residuals <- NULL
   tryCatch({
-    sim_residuals <- createDHARMa(
-      simulatedResponse = t(posterior_predict(fit1, ndraws = 250)),
-      observedResponse = fit1$data[[dv]],
-      fittedPredictedResponse = apply(posterior_predict(fit1, ndraws = 250), 2, median)
-    )
+    sim_residuals <- dh_check_brms(fit1)
     print("DHARMa residuals object created successfully")
   }, error = function(e) {
     print(paste0("Failed to create DHARMa residuals: ", e$message))
@@ -336,7 +338,10 @@ brms_master <- function (settings, dataframe, dv=NA, yes_trials=NA, total_trials
   if (!is.null(sim_residuals)) {
     tryCatch({
       # Test for heteroscedasticity against fitted values
-      hetero_test <- testDispersion(sim_residuals, plot = FALSE)
+      png(file.path(settings, covs, diagnostic_dir, paste0(dv,"_heteroscedasticity_check.png")), 
+                    width = 10, height = 8, units = "in", res = 800)
+      hetero_test <- testQuantiles(sim_residuals, fit1$data[[spvar]])
+      dev.off() # Close the PNG device
       diagnostics_list$dharma_heteroscedasticity_pval <- hetero_test$p.value
       print(paste0("DHARMa heteroscedasticity p-value: ", round(hetero_test$p.value, 3)))
       
@@ -555,32 +560,24 @@ brms_master <- function (settings, dataframe, dv=NA, yes_trials=NA, total_trials
   if (!is.null(sim_residuals)) {
     tryCatch({
       # Create and save QQ plot using DHARMa's built-in function
-      png(file.path(settings, covs, diagnostic_dir, paste0(dv,"_qq_plot.png")), 
+      png(file.path(settings, covs, diagnostic_dir, paste0(dv,"_dharma_diagnostics.png")), 
           width = 10, height = 8, units = "in", res = 800)
-      plotQQunif(sim_residuals, 
-                 main = paste0("QQ Plot: ", dv),
-                 testDispersion = FALSE,
-                 testOutliers = FALSE,
-                 testUniformity = TRUE)
+      residuals_results <-testResiduals(sim_residuals)
       dev.off()
       
-      # Run formal tests
-      uniformity_test <- testUniformity(sim_residuals, plot = FALSE)
-      dispersion_test <- testDispersion(sim_residuals, plot = FALSE)
-      outlier_test <- testOutliers(sim_residuals, plot = FALSE)
-      
       # Store test results
-      diagnostics_list$dharma_uniformity_pval <- uniformity_test$p.value
-      diagnostics_list$dharma_dispersion_pval <- dispersion_test$p.value
-      diagnostics_list$dharma_outlier_pval <- outlier_test$p.value
       
-      print(paste0("DHARMa uniformity test p-value: ", round(uniformity_test$p.value, 3)))
-      print(paste0("DHARMa dispersion test p-value: ", round(dispersion_test$p.value, 3)))
+      diagnostics_list$dharma_uniformity_pval <- residuals_results$uniformity$p.value
+      diagnostics_list$dharma_dispersion_pval <- residuals_results$dispersion$p.value
+      diagnostics_list$dharma_outlier_pval <- residuals_results$outliers$p.value
+
+      print(paste0("DHARMa uniformity test p-value: ", round(residuals_results$uniformity$p.value, 3)))
+      print(paste0("DHARMa dispersion test p-value: ", round(residuals_results$dispersion$p.value, 3)))
       
-      if (uniformity_test$p.value < 0.05) {
+      if (residuals_results$uniformity$p.value < 0.05) {  # Changed from uniformity_test
         print("WARNING: Residuals deviate from expected distribution (uniformity test p < 0.05)!")
       }
-      if (dispersion_test$p.value < 0.05) {
+      if (residuals_results$dispersion$p.value < 0.05) {  # Changed from dispersion_test
         print("WARNING: Potential over/under-dispersion detected (p < 0.05)!")
       }
       
