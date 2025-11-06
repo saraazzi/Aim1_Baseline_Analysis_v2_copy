@@ -138,15 +138,20 @@ brms_master <- function (settings, dataframe, dv=NA, yes_trials=NA, total_trials
   }
     else if (settings == "zero_inflated_beta"){
       formula_str <- paste0(dv," ~ ",sp_and_covs)
-      fam_to_use = zero_inflated_beta()
+      fam_to_use = Beta()
       dataframe <- dataframe[complete.cases(dataframe[[dv]]), ]
     }
     
     else if (settings == "zero_inflated_beta_hierarchial"){
       formula_str <- paste0(dv," ~ ",sp_and_covs," + (1|record_id)")
-      fam_to_use = zero_inflated_beta()
+      fam_to_use = Beta()
       dataframe <- dataframe[complete.cases(dataframe[[dv]]), ]
     }
+  else if (settings == "zero_negbinomial"){
+    formula_str <- paste0(dv," ~ ",sp_and_covs)
+    fam_to_use = zero_inflated_negbinomial()
+    dataframe <- dataframe[complete.cases(dataframe[[dv]]), ]
+  }
   
   model_formula <- bf(as.formula(formula_str))
 
@@ -465,7 +470,7 @@ brms_master <- function (settings, dataframe, dv=NA, yes_trials=NA, total_trials
     diagnostics_list$correlated_variables <- NA
   })
   
-  # Check linearity assumption using marginal model plot
+  # Check linearity assumption using marginal model plot -- based on https://github.com/marklhc/usc-psyc621-notes/blob/master/mmp_brm.R
   print("Checking linearity assumption...")
   tryCatch({
     # Define the marginal model plot function
@@ -668,27 +673,28 @@ brms_master <- function (settings, dataframe, dv=NA, yes_trials=NA, total_trials
   
   diagnostics_list <- c(diagnostics_list, loo_result)
   
-  # Try k-fold CV
-  print("Attempting k-fold cross-validation...")
-  kfold_result <- tryCatch({
-    kfold_calc <- kfold(fit1, K = 10)
-    list(
-      elpd_kfold = kfold_calc$estimates["elpd_kfold", "Estimate"],
-      elpd_kfold_se = kfold_calc$estimates["elpd_kfold", "SE"],
-      kfoldic = kfold_calc$estimates["kfoldic", "Estimate"],
-      kfoldic_se = kfold_calc$estimates["kfoldic", "SE"]
-    )
-  }, error = function(e) {
-    print(paste0("k-fold failed: ", e$message))
-    list(
-      elpd_kfold = NA,
-      elpd_kfold_se = NA,
-      kfoldic = NA,
-      kfoldic_se = NA
-    )
-  })
+  # # Try k-fold CV
+  print("Skipping k-fold cross-validation for now...")
+  # print("Attempting k-fold cross-validation...")
+  # kfold_result <- tryCatch({
+  #   kfold_calc <- kfold(fit1, K = 10)
+  #   list(
+  #     elpd_kfold = kfold_calc$estimates["elpd_kfold", "Estimate"],
+  #     elpd_kfold_se = kfold_calc$estimates["elpd_kfold", "SE"],
+  #     kfoldic = kfold_calc$estimates["kfoldic", "Estimate"],
+  #     kfoldic_se = kfold_calc$estimates["kfoldic", "SE"]
+  #   )
+  # }, error = function(e) {
+  #   print(paste0("k-fold failed: ", e$message))
+  #   list(
+  #     elpd_kfold = NA,
+  #     elpd_kfold_se = NA,
+  #     kfoldic = NA,
+  #     kfoldic_se = NA
+  #   )
+  # })
   
-  diagnostics_list <- c(diagnostics_list, kfold_result)
+  # diagnostics_list <- c(diagnostics_list, kfold_result)
   
   # Create diagnostics dataframe from whatever succeeded
   print("Creating diagnostics dataframe...")
