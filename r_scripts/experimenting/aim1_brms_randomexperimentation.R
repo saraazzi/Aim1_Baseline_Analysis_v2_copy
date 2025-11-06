@@ -102,7 +102,12 @@ brms_master <- function (settings, dataframe, dv=NA, iter=4000, sp_and_covs, cov
     formula_str <- paste0(dv," ~ ",sp_and_covs)
     fam_to_use = Beta()
     dataframe <- dataframe[complete.cases(dataframe[[dv]]), ]
+  } else if (settings == "hurdle_negbinomial"){
+    formula_str <- paste0(dv," ~ ",sp_and_covs)
+    fam_to_use = hurdle_negbinomial()
+    dataframe <- dataframe[complete.cases(dataframe[[dv]]), ]
   }
+  
   
   model_formula <- bf(as.formula(formula_str))
   
@@ -645,28 +650,28 @@ fit_caps_vis_vchrate <- brms_master(settings="zero_inflated_beta",
 
 g <- plot(conditional_effects(fit_caps_vis_vchrate),ask=F)
 
-############################################################################################################################################################################################################################
-### Should we be fitting vch nu with zero inflated beta? 
-############################################################################################################################################################################################################################
-
-df <- read.csv("/Users/msg74/Desktop/powers_lab/Analysis/Aim1_Baseline/data/final/mediation_analyses/vch_nu_normalized/covariate_dfs/df_life_stripped.csv")
-
-# Need to divide by 3 so that all responses are less than 1
-df$vch_nu_betafied <- df$vch_nu/3
-
-fit_zero_inflated_beta <- brms_master(settings="zero_inflated_beta", 
-                            dataframe=df, 
-                            dv='vch_nu_betafied', 
-                            iter=4000, 
-                            sp_and_covs="race_v2 + raven_total + motivation_2.0 + motivation_3.0 + age_v2 + highest_education_3level_final + sex_v2 + motivation_4.0 + ses_employ_3level + psycheduse_life_nomic", #psycheduse_life_nomic:caps_vision_scaled +
-                            covs="zero_inflated_beta", 
-                            spvar="psycheduse_life_nomic")
-
-summary(fit_zero_inflated_beta)
-
-loo_zero_log <- loo(fit_zero_inflated_beta)
-
-g_zerolog <- plot(conditional_effects(fit_zero_inflated_beta),ask=F)
+# ############################################################################################################################################################################################################################
+# ### Should we be fitting vch nu with zero inflated beta? 
+# ############################################################################################################################################################################################################################
+# 
+# df <- read.csv("/Users/msg74/Desktop/powers_lab/Analysis/Aim1_Baseline/data/final/mediation_analyses/vch_nu_normalized/covariate_dfs/df_life_stripped.csv")
+# 
+# # Need to divide by 3 so that all responses are less than 1
+# df$vch_nu_betafied <- df$vch_nu/3
+# 
+# fit_zero_inflated_beta <- brms_master(settings="zero_inflated_beta", 
+#                             dataframe=df, 
+#                             dv='vch_nu_betafied', 
+#                             iter=4000, 
+#                             sp_and_covs="race_v2 + raven_total + motivation_2.0 + motivation_3.0 + age_v2 + highest_education_3level_final + sex_v2 + motivation_4.0 + ses_employ_3level + psycheduse_life_nomic", #psycheduse_life_nomic:caps_vision_scaled +
+#                             covs="zero_inflated_beta", 
+#                             spvar="psycheduse_life_nomic")
+# 
+# summary(fit_zero_inflated_beta)
+# 
+# loo_zero_log <- loo(fit_zero_inflated_beta)
+# 
+# g_zerolog <- plot(conditional_effects(fit_zero_inflated_beta),ask=F)
 
 ############################################################################################################################################################################################################################
 ### Or just a beta? (YES definitely this one.)
@@ -685,3 +690,39 @@ summary(fit_beta)
 loo_beta <- loo(fit_beta)
 
 g_beta <- plot(conditional_effects(fit_beta),ask=F)
+
+############################################################################################################################################################################################################################
+### Just realized hurdle models are a thing... should we use that for baggot_total_yn???
+############################################################################################################################################################################################################################
+
+fit_hurdle <- brms_master(settings="hurdle_negbinomial", 
+                        dataframe=df, 
+                        dv='baggot_total', 
+                        iter=4000, 
+                        sp_and_covs="race_v2 + raven_total + motivation_2.0 + motivation_3.0 + age_v2 + highest_education_3level_final + sex_v2 + motivation_4.0 + ses_employ_3level + psycheduse_life_nomic", #psycheduse_life_nomic:caps_vision_scaled +
+                        covs="baggot_hurdle_negbinomial", 
+                        spvar="psycheduse_life_nomic")
+
+summary(fit_hurdle)
+
+loo_beta <- loo(fit_hurdle)
+
+g_beta <- plot(conditional_effects(fit_hurdle),ask=F)
+
+############################################################################################################################################################################################################################
+### Does this hurdle model help us with vch_nu? 
+############################################################################################################################################################################################################################
+
+fit_hurdle_vch <- brms_master(settings="hurdle_negbinomial", 
+                          dataframe=df, 
+                          dv='baggot_total', 
+                          iter=4000, 
+                          sp_and_covs="race_v2 + raven_total + motivation_2.0 + motivation_3.0 + age_v2 + highest_education_3level_final + sex_v2 + motivation_4.0 + ses_employ_3level + vch_nu_normalized", #psycheduse_life_nomic:caps_vision_scaled +
+                          covs="baggot_hurdle_vch", 
+                          spvar="vch_nu_normalized")
+
+summary(fit_hurdle_vch)
+
+loo_vch_hurdle <- loo(fit_hurdle_vch)
+
+g_vch_hurdle <- plot(conditional_effects(fit_hurdle_vch),ask=F)

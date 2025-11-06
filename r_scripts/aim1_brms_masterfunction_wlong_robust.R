@@ -140,6 +140,8 @@ brms_master <- function (settings, dataframe, dv=NA, yes_trials=NA, total_trials
       formula_str <- paste0(dv," ~ ",sp_and_covs)
       fam_to_use = Beta()
       dataframe <- dataframe[complete.cases(dataframe[[dv]]), ]
+      # Divide by 3 to keep in beta space
+      dataframe[[dv]] <- dataframe[[dv]]/3
     }
     
     else if (settings == "zero_inflated_beta_hierarchial"){

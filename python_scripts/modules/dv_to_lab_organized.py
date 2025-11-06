@@ -113,7 +113,7 @@ dv_to_lab_organized = {
         {# High RPW
         "high_rpw":
         {'ach_nu': 'ACH Prior:Input Weighting',
-        'ach_nu_log': 'ACH Prior:Input (log)',
+        # 'ach_nu_log': 'ACH Prior:Input (log)',
         'ach_xprob_median': 'ACH Contingency Belief (xprob)',
         'ach_belief_median': 'ACH Belief in Target Presence',
         'ach_xprob_0': 'Contingency belief (No Target)',
@@ -154,7 +154,7 @@ dv_to_lab_organized = {
         # High RPW
         "high_rpw":
         {'vch_nu': 'VCH Prior:Input Weighting',
-        'vch_nu_log': 'VCH Prior:Input (log)',
+        # 'vch_nu_log': 'VCH Prior:Input (log)',
         'vch_xprob_median': 'VCH Contingency Belief (xprob)',
         'vch_belief_median': 'VCH Belief in Target Presence',
         'vch_xprob_0': 'Contingency belief (No Target)',
