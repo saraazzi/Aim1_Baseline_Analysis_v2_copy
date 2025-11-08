@@ -141,7 +141,7 @@ brms_master <- function (settings, dataframe, dv=NA, yes_trials=NA, total_trials
       fam_to_use = Beta()
       dataframe <- dataframe[complete.cases(dataframe[[dv]]), ]
       # Divide by 3 to keep in beta space
-      dataframe[[dv]] <- dataframe[[dv]]/3
+      dataframe[[dv]] <- dataframe[[dv]]/5
     }
     
     else if (settings == "zero_inflated_beta_hierarchial"){

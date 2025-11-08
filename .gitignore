@@ -6,3 +6,6 @@ job_results/*
 
 # Remove any hidden files in r_scripts
 r_scripts/.*
+
+# the experimenting results 
+r_scripts/experimenting/*
