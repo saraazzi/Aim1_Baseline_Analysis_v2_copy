@@ -221,6 +221,8 @@ mediate_and_save <- function (settings, mediator, settings_mediator, dataframe, 
   
   mediator_model <- bf(as.formula(formula_str_mediator),family=fam_to_use_mediator)
 
+  
+  ### Fit multivariate mediation model based on https://bookdown.org/ajkurz/recoding_Hayes_2018/the-simple-mediation-model.html#the-simple-mediation-model-1
   fit1 <- brm(outcome_model + mediator_model + set_rescor(FALSE), 
               data = dataframe, 
               seed = seed, 
@@ -274,34 +276,6 @@ mediate_and_save <- function (settings, mediator, settings_mediator, dataframe, 
   ggsave(file.path(mediator, covs, pp_dir, paste0(mediator,"_posterior_check_plot.png")), 
          plot = posterior_predictive_check_mediator, width = 10, height = 8, dpi = 800)
 
-  ##### Last step: Calculate the direct and indirect effects
-  # (based on https://bookdown.org/ajkurz/recoding_Hayes_2018/the-simple-mediation-model.html#example-with-dichotomous-x-the-influence-of-presumed-media-influence)
-  # Get posterior draws and save it
-  print("Get the posterior draws...")
-  posterior_draws <- as_draws_df(x=fit1)#, variable=spvar)
-  write.csv(posterior_draws, file = file.path(mediator, covs, summary_dir, paste0(dv,"_posterior_draws.csv")), row.names = FALSE)
-
-  # First, the DIRECT effect of spvar on dv is just the posterior draws for the coefficient of spvar on dv controlling for mediator aka outcome_model
-  directeffectname <- paste0("b_",dv_withoutunderscore,"_",spvar)
-  print("Get the direct effect...")
-  direct_effect <- posterior_draws[[directeffectname]]
-  direct_effect_prob_above_0 <- mean(direct_effect>0)
-  direct_effect_prob_below_0 <- mean(direct_effect<0)
-
-  # Relatedly, what's the effect of the mediator on dv?
-  mediatoreffectname <- paste0("b_",mediator_wo_underscore,"_",spvar)
-  print("and now the mediator effect")
-  mediator_effect <- posterior_draws[[mediatoreffectname]]
-  mediator_effect_prob_above_0 <- mean(mediator_effect>0)
-  mediator_effect_prob_below_0 <- mean(mediator_effect<0)
-
-  # Finally, the INDIRECT effect of spvar on dv through mediator is the product of:
-  # 1) the effect of spvar on mediator (from mediator_model)
-  # 2) the effect of mediator on dv (from outcome_model)
-  print("Multiply to get indirect effect!")
-  indirect_effect <- direct_effect * mediator_effect
-  indirect_effect_prob_above_0 <- mean(indirect_effect>0)
-  indirect_effect_prob_below_0 <- mean(indirect_effect<0)
 
   # Save the indirect an direct effects into a results dataframe in similar format to aim1_brms_masterfunction_wlong.R
   print("make our lil dataframe")

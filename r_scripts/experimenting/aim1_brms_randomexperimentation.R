@@ -837,6 +837,11 @@ testUniformity(sim_res)
 testDispersion(sim_res)
 testOutliers(sim_res)
 
+pp_check(fit_thresholdonly)
+
+pp_check(fit_thresholdonly,type="error_scatter_avg")
+pp_check(fit_thresholdonly, type = "error_scatter_avg_vs_x", size = 1.1, x = "vch_threshold", resp = "caps_vision")
+
 
 
 ############################################################################################################################################################################################################################
