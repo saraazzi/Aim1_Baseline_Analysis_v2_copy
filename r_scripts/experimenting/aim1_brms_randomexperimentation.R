@@ -44,7 +44,15 @@ brms_master <- function (settings, dataframe, dv=NA, iter=4000, sp_and_covs, cov
     # Convert to ordered factor for ordinals family
     ordinal_levels <- min(dataframe[[dv]], na.rm=TRUE):max(dataframe[[dv]], na.rm=TRUE)
     dataframe[[dv]] <- factor(dataframe[[dv]], levels=ordinal_levels, ordered=TRUE)    
-  } else if (settings == "gaussian_norm"){
+  }  else if (settings == "hurdle_ordinal"){
+    print("oooh lets run w special ordinal fam!")
+    formula_str <- paste0(dv," ~ ",sp_and_covs)
+    fam_to_use = hurdle_cumulative()
+    dataframe <- dataframe[complete.cases(dataframe[[dv]]), ]
+    # Convert to ordered factor for ordinals family
+    ordinal_levels <- min(dataframe[[dv]], na.rm=TRUE):max(dataframe[[dv]], na.rm=TRUE)
+    dataframe[[dv]] <- factor(dataframe[[dv]], levels=ordinal_levels, ordered=TRUE)    
+  }else if (settings == "gaussian_norm"){
     formula_str <- paste0(dv," ~ ",sp_and_covs)
     fam_to_use = gaussian(link = "identity")
     dataframe <- dataframe[complete.cases(dataframe[[dv]]), ]
@@ -695,7 +703,7 @@ loo_beta <- loo(fit_beta)
 g_beta <- plot(conditional_effects(fit_beta),ask=F)
 
 ############################################################################################################################################################################################################################
-### Just realized hurdle models are a thing... should we use that for baggot_total_yn???
+### Just realized hurdle models are a thing... should we use that for baggot_total_yn??? # Looks to be reasonably good
 ############################################################################################################################################################################################################################
 
 fit_hurdle <- brms_master(settings="hurdle_negbinomial", 
@@ -712,27 +720,28 @@ loo_beta <- loo(fit_hurdle)
 
 g_beta <- plot(conditional_effects(fit_hurdle),ask=F)
 
-############################################################################################################################################################################################################################
-### Does this hurdle model help us with vch_nu? 
-############################################################################################################################################################################################################################
-
-fit_hurdle_vch <- brms_master(settings="hurdle_negbinomial", 
-                          dataframe=df, 
-                          dv='baggot_total', 
-                          iter=4000, 
-                          sp_and_covs="race_v2 + raven_total + motivation_2.0 + motivation_3.0 + age_v2 + highest_education_3level_final + sex_v2 + motivation_4.0 + ses_employ_3level + vch_nu_normalized", #psycheduse_life_nomic:caps_vision_scaled +
-                          covs="baggot_hurdle_vch", 
-                          spvar="vch_nu_normalized")
-
-summary(fit_hurdle_vch)
-
-loo_vch_hurdle <- loo(fit_hurdle_vch)
-
-g_vch_hurdle <- plot(conditional_effects(fit_hurdle_vch),ask=F)
+# ############################################################################################################################################################################################################################
+# ### Does this hurdle model help us with vch_nu and negbinomial? 
+# ############################################################################################################################################################################################################################
+# 
+# fit_hurdle_vch <- brms_master(settings="hurdle_negbinomial", 
+#                           dataframe=df, 
+#                           dv='baggot_total', 
+#                           iter=4000, 
+#                           sp_and_covs="race_v2 + raven_total + motivation_2.0 + motivation_3.0 + age_v2 + highest_education_3level_final + sex_v2 + motivation_4.0 + ses_employ_3level + vch_nu_normalized", #psycheduse_life_nomic:caps_vision_scaled +
+#                           covs="baggot_hurdle_vch", 
+#                           spvar="vch_nu_normalized")
+# 
+# summary(fit_hurdle_vch)
+# 
+# loo_vch_hurdle <- loo(fit_hurdle_vch)
+# 
+# g_vch_hurdle <- plot(conditional_effects(fit_hurdle_vch),ask=F)
 
 ############################################################################################################################################################################################################################
 ### Does VCH Nu predict lshs? Answer is yes. 
 ############################################################################################################################################################################################################################
+df = read.csv("/Users/msg74/Desktop/powers_lab/Analysis/Aim1_Baseline/data/final/covariate_dfs/df_life_stripped.csv")
 
 fit_lshs_vch <- brms_master(settings="student_t", 
                               dataframe=df, 
@@ -747,6 +756,36 @@ summary(fit_lshs_vch)
 loo_vch_lshs <- loo(fit_lshs_vch)
 
 g_vch_lshs <- plot(conditional_effects(fit_lshs_vch),ask=F)
+
+### Hmmmmm try making prior 1% better by telling the model that you can't get below 0. 
+sp_and_covs="race_v2 + raven_total + motivation_2.0 + motivation_3.0 + age_v2 + highest_education_3level_final + sex_v2 + motivation_4.0 + ses_employ_3level + psycheduse_life_nomic"
+
+dv='lshs_total'
+
+fitlshswprior <- brm(bf(as.formula(paste0(dv," ~ ",sp_and_covs))),
+                     data= df,
+                    family = student(),
+                    chains=4,
+                    cores=4,
+                    warmup=2000,
+                    iter=6000,
+                    seed=seed,
+                    prior = prior(student_t(3, 0, 8), class = "b", lb = 0) # default SD is 10 so 8 shifts a leetle to recognize that mean is p close to 0
+                    )
+pp_check(fitlshswprior)
+
+# Looks better -- lets try tightening the prior cuz we still are going over
+fitlshs_new <- update(fitlshswprior,prior=prior(student_t(3, 0, 4), class = "b", lb = 0))
+pp_check(fitlshs_new)
+
+loo_compare(loo(fitlshs_new),loo(fitlshswprior)) # yeah confirms that this is better
+
+# TIGHTEN MORE
+fitlshs_new_new <- update(fitlshswprior,prior=prior(student_t(3, 0, 2), class = "b", lb = 0))
+pp_check(fitlshs_new_new)
+
+loo_compare(loo(fitlshs_new),loo(fitlshswprior),loo(fitlshs_new_new)) # wow that's way better
+
 
 ############################################################################################################################################################################################################################
 ### Mmmmmkay back to this annoying de-linearization business. Recency x Exposure moderation. 
@@ -867,6 +906,129 @@ g_mod_thresholdonlybinom <- plot(conditional_effects(fit_thresholdonly_binom),as
 )
 
 
+df$vch_threshold <- (df$caps_vision - mean(df$vch_threshold, na.rm = TRUE)) / (2 * sd(df$vch_threshold, na.rm = TRUE))
+
+
+############################################################################################################################################################################################################################
+### Lets try the hurdle model with caps_vision? THIS IS NOT GOOD!
+############################################################################################################################################################################################################################
+df = read.csv("/Users/msg74/Desktop/powers_lab/Analysis/Aim1_Baseline/data/final/covariate_dfs/df_life_stripped.csv")
+df$vch_threshold <- (df$vch_threshold - mean(df$vch_threshold, na.rm = TRUE)) / (2 * sd(df$vch_threshold, na.rm = TRUE))
+
+
+fit_thresholdonly_hurdle <- brms_master(settings="hurdle_negbinomial", 
+                                 dataframe=df, 
+                                 dv='caps_vision', 
+                                 iter=6000, 
+                                 sp_and_covs="race_v2 + raven_total + motivation_2.0 + motivation_3.0 + age_v2 + highest_education_3level_final + sex_v2 + motivation_4.0 + ses_employ_3level + vch_threshold", 
+                                 covs="threshold_solo_hurdle_negbinomial", 
+                                 spvar="vch_threshold")
+
+
+summary(fit_thresholdonly_hurdle)
+
+loo_thresholdonly_hurdle <- loo(fit_thresholdonly_hurdle)
+
+g_mod_thresholdonly <- plot(conditional_effects(fit_thresholdonly_hurdle,categorical=TRUE),ask=F)
+
+############################################################################################################################################################################################################################
+### Lets try the zero inflated poisson for caps_vision?
+############################################################################################################################################################################################################################
+df = read.csv("/Users/msg74/Desktop/powers_lab/Analysis/Aim1_Baseline/data/final/covariate_dfs/df_life_stripped.csv")
+df$vch_threshold <- (df$vch_threshold - mean(df$vch_threshold, na.rm = TRUE)) / (2 * sd(df$vch_threshold, na.rm = TRUE))
+
+
+fit_thresholdonly_poisson <- brms_master(settings="zero_inflated_poisson", 
+                                        dataframe=df, 
+                                        dv='caps_vision', 
+                                        iter=6000, 
+                                        sp_and_covs="race_v2 + raven_total + motivation_2.0 + motivation_3.0 + age_v2 + highest_education_3level_final + sex_v2 + motivation_4.0 + ses_employ_3level + vch_threshold", 
+                                        covs="threshold_solo_hurdle_negbinomial", 
+                                        spvar="vch_threshold")
+
+
+summary(fit_thresholdonly_poisson)
+
+loo_thresholdonly_hurdle <- loo(fit_thresholdonly_poisson)
+
+g_mod_thresholdonly <- plot(conditional_effects(fit_thresholdonly_poisson,categorical=TRUE),ask=F)
+
+
+############################################################################################################################################################################################################################
+### Does moderating by "motivation" improve vch_nu or vch rate effects?
+############################################################################################################################################################################################################################
+
+# Read in new DF (we will need to normalize variables that matter)
+df = read.csv("/Users/msg74/Desktop/powers_lab/Analysis/Aim1_Baseline/data/final/df_w_pc.csv")
+df$psycheduse_life_nomic <- (df$psycheduse_life_nomic - mean(df$psycheduse_life_nomic, na.rm = TRUE)) / (2 * sd(df$psycheduse_life_nomic, na.rm = TRUE))
+
+# Make motivation into a factor variable
+df$motivation <- as.factor(df$motivation)
+
+
+
+
+fit_motivation_mod <- brms_master(settings="beta", 
+                                        dataframe=df, 
+                                        dv='vch_nu', 
+                                        iter=6000, 
+                                        sp_and_covs="race_v2 + raven_total + age_v2 + highest_education_3level_final + sex_v2 + ses_employ_3level + psycheduse_life_nomic*motivation", 
+                                        covs="motivation_moderation", 
+                                        spvar="psycheduse_life_nomic")
+
+
+summary(fit_motivation_mod)
+
+loo_motivation_mod <- loo(fit_motivation_mod)
+
+g_motive_mod <- plot(conditional_effects(fit_motivation_mod,categorical=TRUE),ask=F)
+
+############################################################################################################################################################################################################################
+### How does our new SP primary component fare against vch rate/nu? 
+############################################################################################################################################################################################################################
+
+# Read in new DF (we will need to normalize variables that matter)
+df = read.csv("/Users/msg74/Desktop/powers_lab/Analysis/Aim1_Baseline/data/final/df_w_pc.csv")
+df$sp_primary_component <- (df$sp_primary_component - mean(df$sp_primary_component, na.rm = TRUE)) / (2 * sd(df$sp_primary_component, na.rm = TRUE))
+
+
+### FIRST lets just raw dog it. 
+fit_nu_pc1 <- brms_master(settings="beta", 
+                                      dataframe=df, 
+                                      dv='vch_nu', 
+                                      iter=6000, 
+                                      sp_and_covs="race_v2 + raven_total + age_v2 + highest_education_3level_final + sex_v2 + ses_employ_3level + sp_primary_component+ motivation_2.0 + motivation_3.0 + motivation_4.0", 
+                                      covs="life_stripped", 
+                                      spvar="sp_primary_component")
+
+
+summary(fit_nu_pc1)
+
+loo_nu_pc1 <- loo(fit_nu_pc1)
+
+g_nu_pc1 <- plot(conditional_effects(fit_nu_pc1,categorical=TRUE),ask=F)
+
+
+######## NOW moderating by motivation
+
+# Make motivation into a factor variable
+df$motivation <- as.factor(df$motivation)
+
+
+fit_motivation_mod_pc1 <- brms_master(settings="beta", 
+                                  dataframe=df, 
+                                  dv='vch_nu', 
+                                  iter=6000, 
+                                  sp_and_covs="race_v2 + raven_total + age_v2 + highest_education_3level_final + sex_v2 + ses_employ_3level + sp_primary_component*motivation", 
+                                  covs="motivation_moderation", 
+                                  spvar="sp_primary_component")
+
+
+summary(fit_motivation_mod_pc1)
+
+loo_motivation_mod_pc1 <- loo(fit_motivation_mod_pc1)
+
+g_motive_mod_pc1 <- plot(conditional_effects(fit_motivation_mod_pc1,categorical=TRUE),ask=F)
 
 
 ############################################################################################################################################################################################################################
@@ -897,6 +1059,7 @@ mediationppcheck2 <- pp_check(fit_threshold_mediation, resp = "vch_threshold")
 loo_threshold_mediation <- loo(fit_threshold_mediation)
 
 g_mod_threshold_mediation <- plot(conditional_effects(fit_threshold_mediation),ask=F)
+
 
 
 ############################################################################################################################################################################################################################
@@ -1846,5 +2009,43 @@ indirect_effect_prob_below_0 <- mean(indirect_effect<0)
 # loo_threshold_mediation <- loo(fit_threshold_mediation)
 
 # g_mod_threshold_mediation <- plot(conditional_effects(fit_threshold_mediation),ask=F)
+
+
+
+# #### Fit a model for al realq uick
+# cannabisdf <- read.csv("/Users/msg74/Desktop/powers_lab/Analysis/Cannabis_Paper/Data/final/df_full_cope_postqc.csv")
+# 
+# 
+# cannabisfit <- brm(bf(auditory_percent_yes_0 ~ mo(ausdusc)),
+#                    data=cannabisdf,
+#                   family=zero_inflated_beta(),
+#                   seed=124,
+#                   warmup=2000,
+#                   iter=6000,
+#                   chains=4,
+#                   cores=4,
+#                   control = list(adapt_delta = 0.9, max_treedepth = 12)) 
+# 
+# pp_check(cannabisfit)
+# 
+# summary(cannabisfit)
+# 
+# 
+# 
+# # load the life_stripped df and normalize vch_threshold
+# df = read.csv("/Users/msg74/Desktop/powers_lab/Analysis/Aim1_Baseline/data/final/covariate_dfs/df_covariateslife.csv")
+# 
+# 
+# sp_and_covs = bf(as.formula("vch_bl_yes_0 ~ race_v2 + raven_total + motivation_2.0 + motivation_3.0 + age_v2 + highest_education_3level_final + sex_v2 + motivation_4.0 + ses_employ_3level + mj_6month"))
+# 
+# better_cb_fit <- brm(sp_and_covs,
+#                    data=df,
+#                    family=zero_inflated_beta(),
+#                    seed=124,
+#                    warmup=2000,
+#                    iter=6000,
+#                    chains=4,
+#                    cores=4,
+#                    control = list(adapt_delta = 0.9, max_treedepth = 12)) 
 
 
