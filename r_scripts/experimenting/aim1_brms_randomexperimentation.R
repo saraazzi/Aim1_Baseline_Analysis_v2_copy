@@ -943,7 +943,7 @@ fit_thresholdonly_poisson <- brms_master(settings="zero_inflated_poisson",
                                         dv='caps_vision', 
                                         iter=6000, 
                                         sp_and_covs="race_v2 + raven_total + motivation_2.0 + motivation_3.0 + age_v2 + highest_education_3level_final + sex_v2 + motivation_4.0 + ses_employ_3level + vch_threshold", 
-                                        covs="threshold_solo_hurdle_negbinomial", 
+                                        covs="threshold_solo_zero_poisson", 
                                         spvar="vch_threshold")
 
 
@@ -951,7 +951,7 @@ summary(fit_thresholdonly_poisson)
 
 loo_thresholdonly_hurdle <- loo(fit_thresholdonly_poisson)
 
-g_mod_thresholdonly <- plot(conditional_effects(fit_thresholdonly_poisson,categorical=TRUE),ask=F)
+g_mod_thresholdonly <- plot(conditional_effects(fit_thresholdonly_poisson),ask=F)
 
 
 ############################################################################################################################################################################################################################
@@ -981,7 +981,7 @@ summary(fit_motivation_mod)
 
 loo_motivation_mod <- loo(fit_motivation_mod)
 
-g_motive_mod <- plot(conditional_effects(fit_motivation_mod,categorical=TRUE),ask=F)
+g_motive_mod <- plot(conditional_effects(fit_motivation_mod),ask=F)
 
 ############################################################################################################################################################################################################################
 ### How does our new SP primary component fare against vch rate/nu? 
@@ -989,47 +989,54 @@ g_motive_mod <- plot(conditional_effects(fit_motivation_mod,categorical=TRUE),as
 
 # Read in new DF (we will need to normalize variables that matter)
 df = read.csv("/Users/msg74/Desktop/powers_lab/Analysis/Aim1_Baseline/data/final/df_w_pc.csv")
-df$sp_primary_component <- (df$sp_primary_component - mean(df$sp_primary_component, na.rm = TRUE)) / (2 * sd(df$sp_primary_component, na.rm = TRUE))
 
+# rename and normalize
+df$psychedelic_primary_component <- (df$sp_primary_component - mean(df$sp_primary_component, na.rm = TRUE)) / (2 * sd(df$sp_primary_component, na.rm = TRUE))
+
+# Make motivation into a factor variable
+df$motivation <- as.factor(df$motivation)
 
 ### FIRST lets just raw dog it. 
 fit_nu_pc1 <- brms_master(settings="beta", 
                                       dataframe=df, 
                                       dv='vch_nu', 
                                       iter=6000, 
-                                      sp_and_covs="race_v2 + raven_total + age_v2 + highest_education_3level_final + sex_v2 + ses_employ_3level + sp_primary_component+ motivation_2.0 + motivation_3.0 + motivation_4.0", 
+                                      sp_and_covs="race_v2 + raven_total + age_v2 + highest_education_3level_final + sex_v2 + ses_employ_3level + psychedelic_primary_component + motivation", 
                                       covs="life_stripped", 
-                                      spvar="sp_primary_component")
+                                      spvar="psychedelic_primary_component")
 
 
 summary(fit_nu_pc1)
 
 loo_nu_pc1 <- loo(fit_nu_pc1)
 
-g_nu_pc1 <- plot(conditional_effects(fit_nu_pc1,categorical=TRUE),ask=F)
+g_nu_pc1 <- plot(conditional_effects(fit_nu_pc1),ask=F)
+
+print("Probability of effects:")
+p_direction( as_draws_df(fit_nu_pc1))
+
+######## . 
+
+# drop uh... negatives? I guess?
+dftouse <- df[df$vch_bl_yes_0>0,]
+
+fit_vchrate_pc1 <- brms_master(settings="beta", 
+                          dataframe=dftouse, 
+                          dv='vch_bl_yes_0', 
+                          iter=6000, 
+                          sp_and_covs="race_v2 + raven_total + age_v2 + highest_education_3level_final + sex_v2 + ses_employ_3level + psychedelic_primary_component + motivation", 
+                          covs="life_stripped", 
+                          spvar="psychedelic_primary_component")
 
 
-######## NOW moderating by motivation
+summary(fit_vchrate_pc1)
 
-# Make motivation into a factor variable
-df$motivation <- as.factor(df$motivation)
+loo_vchrate_pc1 <- loo(fit_vchrate_pc1)
 
+g_vchrate_pc1 <- plot(conditional_effects(fit_vchrate_pc1),ask=F)
 
-fit_motivation_mod_pc1 <- brms_master(settings="beta", 
-                                  dataframe=df, 
-                                  dv='vch_nu', 
-                                  iter=6000, 
-                                  sp_and_covs="race_v2 + raven_total + age_v2 + highest_education_3level_final + sex_v2 + ses_employ_3level + sp_primary_component*motivation", 
-                                  covs="motivation_moderation", 
-                                  spvar="sp_primary_component")
-
-
-summary(fit_motivation_mod_pc1)
-
-loo_motivation_mod_pc1 <- loo(fit_motivation_mod_pc1)
-
-g_motive_mod_pc1 <- plot(conditional_effects(fit_motivation_mod_pc1,categorical=TRUE),ask=F)
-
+print("Probability of effects:")
+p_direction( as_draws_df(fit_vchrate_pc1))
 
 ############################################################################################################################################################################################################################
 ### Can we do a multivariate mediation model here? (starting with neg binomial cuz it did well with plain SP use in the past)

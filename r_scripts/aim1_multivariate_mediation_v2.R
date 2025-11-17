@@ -97,15 +97,15 @@ mediate_and_save <- function (settings, mediator, settings_mediator, dataframe, 
     fam_to_use = gaussian(link = "identity")
     dataframe <- dataframe[complete.cases(dataframe[[dv]]), ]
   } else if (settings == "student_t"){
-    formula_str <- paste0(dv," ~ ",sp_and_covs)
+    formula_str <- paste0(dv," ~ ",sp_and_covs_and_mediator)
     fam_to_use = student(link = "identity")
     dataframe <- dataframe[complete.cases(dataframe[[dv]]), ]
   } else if (settings == "student_t_hierarchial"){
-    formula_str <- paste0(dv," ~ ",sp_and_covs," + (1|record_id)")
+    formula_str <- paste0(dv," ~ ",sp_and_covs_and_mediator," + (1|record_id)")
     fam_to_use = student(link = "identity")
     dataframe <- dataframe[complete.cases(dataframe[[dv]]), ]
   } else if (settings == "student_t_lognormal_hierarchial"){
-    formula_str <- paste0(dv," ~ ",sp_and_covs," + (1|record_id)")
+    formula_str <- paste0(dv," ~ ",sp_and_covs_and_mediator," + (1|record_id)")
     fam_to_use = student(link = "identity")
     # log transform dv after dropping 0s
     dataframe <- dataframe[dataframe[[dv]] > 0, ]
@@ -114,7 +114,7 @@ mediate_and_save <- function (settings, mediator, settings_mediator, dataframe, 
     dataframe <- dataframe[complete.cases(dataframe[[dv]]), ]
   } else if (settings == "student_t_lognormal_norm"){
     print("We found the lognormal_student_norm!")
-    formula_str <- paste0(dv," ~ ",sp_and_covs)
+    formula_str <- paste0(dv," ~ ",sp_and_covs_and_mediator)
     fam_to_use = student(link = "identity")
     # log transform dv after dropping 0s
     dataframe <- dataframe[dataframe[[dv]] > 0, ]
@@ -122,23 +122,23 @@ mediate_and_save <- function (settings, mediator, settings_mediator, dataframe, 
     dataframe <- dataframe[complete.cases(dataframe[[dv]]), ]
     dataframe[[dv]] <- abs(dataframe[[dv]])
 } else if (settings == "negbinomial"){
-    formula_str <- paste0(dv," ~ ",sp_and_covs)
+    formula_str <- paste0(dv," ~ ",sp_and_covs_and_mediator)
     fam_to_use = negbinomial()
     dataframe <- dataframe[complete.cases(dataframe[[dv]]), ]
 } else if (settings == "zero_inflated_poisson"){
-    formula_str <- paste0(dv," ~ ",sp_and_covs)
+    formula_str <- paste0(dv," ~ ",sp_and_covs_and_mediator)
     fam_to_use = zero_inflated_poisson()
     dataframe <- dataframe[complete.cases(dataframe[[dv]]), ]
 } else if (settings == "logistic"){
-    formula_str <- paste0(dv," ~ ",sp_and_covs)
+    formula_str <- paste0(dv," ~ ",sp_and_covs_and_mediator)
     fam_to_use = bernoulli(link="logit")
     dataframe <- dataframe[complete.cases(dataframe[[dv]]), ]
   } else if (settings == "zero_inflated_beta"){
-      formula_str <- paste0(dv," ~ ",sp_and_covs)
+      formula_str <- paste0(dv," ~ ",sp_and_covs_and_mediator)
       fam_to_use = zero_inflated_beta()
       dataframe <- dataframe[complete.cases(dataframe[[dv]]), ]
     } else if (settings == "zero_inflated_beta_hierarchial"){
-      formula_str <- paste0(dv," ~ ",sp_and_covs," + (1|record_id)")
+      formula_str <- paste0(dv," ~ ",sp_and_covs_and_mediator," + (1|record_id)")
       fam_to_use = zero_inflated_beta()
       dataframe <- dataframe[complete.cases(dataframe[[dv]]), ]
     }
