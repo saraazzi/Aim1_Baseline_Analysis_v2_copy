@@ -125,7 +125,7 @@ mediate_and_save <- function (settings, mediator, settings_mediator, dataframe, 
     formula_str <- paste0(dv," ~ ",sp_and_covs_and_mediator)
     fam_to_use = negbinomial()
     dataframe <- dataframe[complete.cases(dataframe[[dv]]), ]
-} else if (settings == "zero_inflated_poisson"){
+} else if (settings == "zero_poisson"){
     formula_str <- paste0(dv," ~ ",sp_and_covs_and_mediator)
     fam_to_use = zero_inflated_poisson()
     dataframe <- dataframe[complete.cases(dataframe[[dv]]), ]
@@ -141,7 +141,22 @@ mediate_and_save <- function (settings, mediator, settings_mediator, dataframe, 
       formula_str <- paste0(dv," ~ ",sp_and_covs_and_mediator," + (1|record_id)")
       fam_to_use = zero_inflated_beta()
       dataframe <- dataframe[complete.cases(dataframe[[dv]]), ]
-    }
+    } else if (settings == "beta"){
+      formula_str <- paste0(dv," ~ ",sp_and_covs_and_mediator)
+      fam_to_use = Beta()
+      # divide by 5 so all values are between 0 and 1
+      dataframe[[dv]] <- dataframe[[dv]] / 5
+      dataframe <- dataframe[complete.cases(dataframe[[dv]]), ]
+    } else if (settings == "beta_hierarchial"){
+      formula_str <- paste0(dv," ~ ",sp_and_covs_and_mediator," + (1|record_id)")
+      fam_to_use = Beta()
+      dataframe[[dv]] <- dataframe[[dv]] / 5
+      dataframe <- dataframe[complete.cases(dataframe[[dv]]), ]
+    }   else if (settings == "zero_negbinomial"){
+    formula_str <- paste0(dv," ~ ",sp_and_covs_and_mediator)
+    fam_to_use = zero_inflated_negbinomial()
+    dataframe <- dataframe[complete.cases(dataframe[[dv]]), ]
+  }
     
     outcome_model <- bf(as.formula(formula_str),family = fam_to_use)
 
@@ -201,7 +216,7 @@ mediate_and_save <- function (settings, mediator, settings_mediator, dataframe, 
     formula_str_mediator <-  paste0(mediator," ~ ",sp_and_covs)
     fam_to_use_mediator = negbinomial()
     dataframe <- dataframe[complete.cases(dataframe[[mediator]]), ]
-} else if (settings_mediator == "zero_inflated_poisson"){
+} else if (settings_mediator == "zero_poisson"){
     formula_str_mediator <-  paste0(mediator," ~ ",sp_and_covs)
     fam_to_use_mediator = zero_inflated_poisson()
     dataframe <- dataframe[complete.cases(dataframe[[mediator]]), ]
@@ -217,7 +232,22 @@ mediate_and_save <- function (settings, mediator, settings_mediator, dataframe, 
       formula_str_mediator <-  paste0(mediator," ~ ",sp_and_covs," + (1|record_id)")
       fam_to_use_mediator = zero_inflated_beta()
       dataframe <- dataframe[complete.cases(dataframe[[mediator]]), ]
-    }
+    } else if (settings_mediator == "beta"){
+      formula_str_mediator <- paste0(mediator," ~ ",sp_and_covs)
+      fam_to_use_mediator = Beta()
+      # divide by 5 so all values are between 0 and 1
+      dataframe[[mediator]] <- dataframe[[mediator]] / 5
+      dataframe <- dataframe[complete.cases(dataframe[[mediator]]), ]
+    } else if (settings_mediator == "beta_hierarchial"){
+      formula_str_mediator <- paste0(mediator," ~ ",sp_and_covs," + (1|record_id)")
+      fam_to_use_mediator = Beta()
+      dataframe[[mediator]] <- dataframe[[mediator]] / 5
+      dataframe <- dataframe[complete.cases(dataframe[[mediator]]), ]
+    } else if (settings_mediator == "zero_negbinomial"){
+    formula_str_mediator <- paste0(mediator," ~ ",sp_and_covs)
+    fam_to_use_mediator = zero_inflated_negbinomial()
+    dataframe <- dataframe[complete.cases(dataframe[[mediator]]), ]
+  }
   
   mediator_model <- bf(as.formula(formula_str_mediator),family=fam_to_use_mediator)
 
@@ -231,6 +261,8 @@ mediate_and_save <- function (settings, mediator, settings_mediator, dataframe, 
               chains = chains,
               cores = 4,
               control = list(adapt_delta = 0.9, max_treedepth = 12)) #default adapt_delta is 0.8 and max treedepth is 10. Max tried is 0.995 and 15
+
+
   
   # Define relative paths
   fit_dir <- file.path("results", "fits")
@@ -249,6 +281,10 @@ mediate_and_save <- function (settings, mediator, settings_mediator, dataframe, 
   ### Save the model fit object
   print("saving the fit...")
   save(fit1, file = file.path(mediator, covs, fit_dir, paste0(dv,"_fit.RData")))
+
+  # Get posterior draws and save it
+  posterior_draws <- as_draws_df(fit1)
+  write.csv(posterior_draws, file = file.path(mediator, covs, summary_dir, paste0(dv,"_posterior_draws.csv")))
 
   ### Calculate rhat, check if any are unstisfactory, and save them. 
   print("checking rhat...")

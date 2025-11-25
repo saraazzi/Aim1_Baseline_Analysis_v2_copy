@@ -136,19 +136,29 @@ brms_master <- function (settings, dataframe, dv=NA, yes_trials=NA, total_trials
     fam_to_use = bernoulli(link="logit")
     dataframe <- dataframe[complete.cases(dataframe[[dv]]), ]
   }
-    else if (settings == "zero_inflated_beta"){
-      formula_str <- paste0(dv," ~ ",sp_and_covs)
-      fam_to_use = Beta()
-      dataframe <- dataframe[complete.cases(dataframe[[dv]]), ]
-      # Divide by 3 to keep in beta space
-      dataframe[[dv]] <- dataframe[[dv]]/5
-    }
-    
-    else if (settings == "zero_inflated_beta_hierarchial"){
-      formula_str <- paste0(dv," ~ ",sp_and_covs," + (1|record_id)")
-      fam_to_use = Beta()
-      dataframe <- dataframe[complete.cases(dataframe[[dv]]), ]
-    }
+  else if (settings == "beta"){
+    formula_str <- paste0(dv," ~ ",sp_and_covs)
+    fam_to_use = Beta()
+    dataframe <- dataframe[complete.cases(dataframe[[dv]]), ]
+    # Divide by 3 to keep in beta space
+    dataframe[[dv]] <- dataframe[[dv]]/5
+  }
+  else if (settings == "zero_inflated_beta"){
+    formula_str <- paste0(dv," ~ ",sp_and_covs)
+    fam_to_use = zero_inflated_beta()
+    dataframe <- dataframe[complete.cases(dataframe[[dv]]), ]
+    # Divide by 3 to keep in beta space    }
+  }
+  else if (settings == "beta_hierarchial"){
+    formula_str <- paste0(dv," ~ ",sp_and_covs," + (1|record_id)")
+    fam_to_use = Beta()
+    dataframe <- dataframe[complete.cases(dataframe[[dv]]), ]
+  }
+  else if (settings == "zero_inflated_beta_hierarchial"){
+    formula_str <- paste0(dv," ~ ",sp_and_covs," + (1|record_id)")
+    fam_to_use = zero_inflated_beta()
+    dataframe <- dataframe[complete.cases(dataframe[[dv]]), ]
+  }
   else if (settings == "zero_negbinomial"){
     formula_str <- paste0(dv," ~ ",sp_and_covs)
     fam_to_use = zero_inflated_negbinomial()
