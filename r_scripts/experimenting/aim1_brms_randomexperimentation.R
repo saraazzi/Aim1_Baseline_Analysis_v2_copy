@@ -1237,7 +1237,7 @@ g_mod_thresh_nomic  <- plot(conditional_effects(fit_thresh_nomic_stripped ),ask=
 loo_compare(loo_thresh_nomic_stripped,loo_thresh_nomic)
 
 ############################################################################################################################################################################################################################
-### OK... what if we look at SP age effects controlling for age IN SP USERS ONLY on persist_vis_yn and baggot_total_yn? (answer is YES)
+### OK... what if we look at SP age effects on vch_threshold and VCH rate controlling for age IN SP USERS ONLY
 ############################################################################################################################################################################################################################
 
 # Read in new DF (we will need to normalize variables that matter)
@@ -1245,7 +1245,7 @@ df = read.csv("/Users/msg74/Desktop/powers_lab/Analysis/Aim1_Baseline/data/final
 print(nrow(df))
 
 # Remove non SP losers
-df <- df[df$psycheduse_life_nomic>0,]
+df <- df[df$psycheduse_yn=='Yes',]
 print(nrow(df))
 
 
@@ -1263,7 +1263,53 @@ loo_thresh_age <- loo(fit_thresh_age)
 
 p_direction( as_draws_df(fit_thresh_age))
 
-g_mod_thresh_age  <- plot(conditional_effects(fit_thresh_age ),ask=F)
+g_mod_thresh_age  <- plot(conditional_effects(fit_thresh_age,effects="psychedelic_age",points=TRUE,rug=TRUE),ask=F)
+
+### Does the effect remain even if we ONLY include age and psychedelic age? (answer is just barely no -- 94.56% :/)
+fit_thresh_age_uni<- update(fit_thresh_age,
+                            formula = bf("vch_threshold ~ age_v2 + psychedelic_age")
+                            )
+
+print(nrow(fit_thresh_age_uni$data))
+
+loo_thresh_age_uni <- loo(fit_thresh_age_uni)
+
+p_direction( as_draws_df(fit_thresh_age_uni))
+
+g_mod_thresh_age_uni  <- plot(conditional_effects(fit_thresh_age_uni,effects="psychedelic_age",points=TRUE,rug=TRUE),ask=F)
+
+loo_compare(loo_thresh_age,loo_thresh_age_uni) #slightly tho negligibly better elpd 4.8 se 2.6
+
+##### What about VCH rate?!
+fit_vchrate_age<- update(fit_thresh_age,
+                         newdata=df,
+                         family=zero_inflated_beta(),
+                         formula = bf("vch_bl_yes_0 ~ race_v2 + raven_total + age_v2 + highest_education_3level_final + sex_v2 + ses_employ_3level + psychedelic_age + motivation_2.0 + motivation_3.0 + motivation_4.0")
+)
+
+print(nrow(fit_vchrate_age$data))
+
+loo_vchrate_age <- loo(fit_vchrate_age)
+
+p_direction( as_draws_df(fit_vchrate_age))
+
+g_mod_vchrate_age  <- plot(conditional_effects(fit_vchrate_age,effects="psychedelic_age",points=TRUE,rug=TRUE),ask=F)
+
+# Now compare to univariate
+fit_vchrate_age_uni<- update(fit_vchrate_age,
+                             newdata=df,
+                             formula = bf("vch_bl_yes_0 ~ age_v2 + psychedelic_age")
+)
+
+print(nrow(fit_vchrate_age_uni$data))
+
+loo_vchrate_age_uni <- loo(fit_vchrate_age_uni)
+
+p_direction( as_draws_df(fit_vchrate_age_uni))
+
+g_mod_vchrate_age_uni  <- plot(conditional_effects(fit_vchrate_age_uni,effects="psychedelic_age",points=TRUE,rug=TRUE),ask=F)
+
+loo_compare(loo_vchrate_age,loo_vchrate_age_uni) 
 
 
 ############################################################################################################################################################################################################################
@@ -1272,15 +1318,20 @@ g_mod_thresh_age  <- plot(conditional_effects(fit_thresh_age ),ask=F)
 
 # Read in new DF (we will need to normalize variables that matter)
 df = read.csv("/Users/msg74/Desktop/powers_lab/Analysis/Aim1_Baseline/data/final/df_w_pc.csv")
-
+print(nrow(df))
 # Remove non SP losers
 df <- df[df$psycheduse_life_nomic>0,]
-
-# Normalize lifetime uses
+print(nrow(df))
+# Normalize lifetime uses, raven, race, 
 df$psycheduse_life_nomic <- (df$psycheduse_life_nomic - mean(df$psycheduse_life_nomic, na.rm = TRUE)) / (2 * sd(df$psycheduse_life_nomic, na.rm = TRUE))
+df$age_v2 <- (df$age_v2 - mean(df$age_v2, na.rm = TRUE)) / (2 * sd(df$age_v2, na.rm = TRUE))
+df$raven_total <- (df$raven_total - mean(df$raven_total, na.rm = TRUE)) / (2 * sd(df$raven_total, na.rm = TRUE))
 
-# Make motivation into a factor variable
+# Make motivation, highest_education_3level_final, ses_employ_3level, ravce  into a factor variable
 df$motivation <- as.factor(df$motivation)
+df$race_v2 <- as.factor(df$race_v2)
+df$ses_employ_3level <- as.factor(df$ses_employ_3level)
+df$highest_education_3level_final <- as.factor(df$highest_education_3level_final)
 
 ### Check # of uses as interaction
 fit_thresh_uses_interxn<- brms_master(settings="student_t", 
@@ -1296,6 +1347,19 @@ loo_thresh_use_interxn <- loo(fit_thresh_uses_interxn,moment_match=TRUE,reloo=TR
 p_direction( as_draws_df(fit_thresh_uses_interxn))
 
 g_mod_thresh_use_interxn  <- plot(conditional_effects(fit_thresh_uses_interxn ),ask=F)
+
+# Calculate the moderated effect at lowest tercile 
+low_age <- quantile(fit1$data$age_v2, probs = 1/3)
+draws <- as_draws_df(fit1)
+draws$psycheduse_life_youngins <- 
+  draws$b_psycheduse_life_nomic + 
+  draws$`b_psycheduse_life_nomic:age_v2` * low_age
+
+p_direction(draws)
+
+
+
+# What is the effect for the lowest tercile?
 
 ### Check avg dose
 
@@ -1374,8 +1438,14 @@ print(badrec)
 # Interxn first
 fit_thresh_uses_interxn_nobadparetos <- update(fit_thresh_uses_interxn,
                                                newdata=fit_thresh_uses_interxn$data[-bad_indexes_interxn,])
-p_direction( as_draws_df(fit_thresh_uses_interxn_nobadparetos))
+
+thresh_uses_interxn_draws <- as_draws_df(fit_thresh_uses_interxn_nobadparetos)
+p_direction(thresh_uses_interxn_draws)
+lower_95 = quantile(direct_effect, 0.025)
+upper_95 = quantile(direct_effect, 0.975)
 loo_interxn_nobadparetos <- loo(fit_thresh_uses_interxn_nobadparetos)
+
+
 
 # Normie 2nd
 fit_thresh_uses_nobadparetos <- update(fit_thresh_psycheduse_life_nomic_norm,
@@ -1394,12 +1464,41 @@ df$motivation <- as.factor(df$motivation)
 
 
 # Remove non SP losers
+df <- read.csv("/Users/msg74/Desktop/powers_lab/Analysis/Aim1_Baseline/data/final/covariate_dfs/df_life_stripped.csv")
 df <- df[df$psycheduse_life_nomic>0,]
+print(nrow(df))
 
 fit_thresh_uses_interxn_nobadparetos <- update(fit_thresh_uses_interxn_nobadparetos,
                                                newdata=df)
 p_direction( as_draws_df(fit_thresh_uses_interxn_nobadparetos))
 loo_interxn_nobadparetos <- loo(fit_thresh_uses_interxn_nobadparetos)
+
+############################################################################################################################################################################################################################
+### Does # of uses interact w age to cause VCH RATE changes?? (eg. only young ppl??)
+############################################################################################################################################################################################################################
+
+# Read in new DF (we will need to normalize variables that matter)
+df = read.csv("/Users/msg74/Desktop/powers_lab/Analysis/Aim1_Baseline/data/final/covariate_dfs/df_life_stripped.csv")
+print(nrow(df))
+
+# Remove non SP losers
+df <- df[df$psycheduse_yn=="Yes",]
+
+### Check # of uses as interaction
+fit_vchrate_uses_interxn<- brms_master(settings="zero_inflated_beta", 
+                                       dataframe=df, 
+                                       dv='vch_bl_yes_0',
+                                       iter=6000, 
+                                       sp_and_covs="psycheduse_life_nomic*age_v2 + race_v2 + raven_total + highest_education_3level_final + sex_v2 + ses_employ_3level + motivation_2.0 + motivation_3.0 + motivation_4.0", 
+                                       covs="age_moderation", 
+                                       spvar="psycheduse_life_nomic")
+
+loo_vchrate_use_interxn <- loo(fit_vchrate_uses_interxn,moment_match=TRUE,reloo=TRUE)
+
+p_direction( as_draws_df(fit_vchrate_uses_interxn))
+
+g_mod_vchrate_use_interxn  <- plot(conditional_effects(fit_vchrate_uses_interxn ),ask=F)
+
 ############################################################################################################################################################################################################################
 ### Does age interact with psychedelic age??? (no)
 ############################################################################################################################################################################################################################
@@ -1409,7 +1508,370 @@ fit_thresh_age_interxn <- update(fit_thresh_age,
 p_direction( as_draws_df(fit_thresh_age_interxn))
 
 ############################################################################################################################################################################################################################
-### OK lets do a full ass mediation model 
+### OK lets do a full ass mediation model to see if the SP*age on threshold effect is mediated or nah. 
 ############################################################################################################################################################################################################################
-main_formula = bf(persist_vis_yn ~ race_v2 + raven_total + highest_education_3level_final + sex_v2 + ses_employ_3level + psycheduse_life_nomic*age_v2 + vch_threshold + motivation)
-mediator_formula = bf (vch_threshold ~ race_v2 + raven_total + highest_education_3level_final + sex_v2 + ses_employ_3level + psycheduse_life_nomic*age_v2 + motivation)
+# Read in new DF (we will need to normalize variables that matter)
+df = read.csv("/Users/msg74/Desktop/powers_lab/Analysis/Aim1_Baseline/data/final/df_w_pc.csv")
+print(nrow(df))
+# Remove non SP losers
+df <- df[df$psycheduse_life_nomic>0,]
+print(nrow(df))
+# Normalize lifetime uses, raven, race, vch_threshold
+df$psycheduse_life_nomic <- (df$psycheduse_life_nomic - mean(df$psycheduse_life_nomic, na.rm = TRUE)) / (2 * sd(df$psycheduse_life_nomic, na.rm = TRUE))
+df$age_v2 <- (df$age_v2 - mean(df$age_v2, na.rm = TRUE)) / (2 * sd(df$age_v2, na.rm = TRUE))
+df$raven_total <- (df$raven_total - mean(df$raven_total, na.rm = TRUE)) / (2 * sd(df$raven_total, na.rm = TRUE))
+df$vch_threshold <- (df$vch_threshold - mean(df$vch_threshold, na.rm = TRUE)) / (2 * sd(df$vch_threshold, na.rm = TRUE))
+
+
+# Make motivation, highest_education_3level_final, ses_employ_3level into a factor variables
+df$motivation <- as.factor(df$motivation)
+df$race_v2 <- as.factor(df$race_v2)
+df$ses_employ_3level <- as.factor(df$ses_employ_3level)
+df$highest_education_3level_final <- as.factor(df$highest_education_3level_final)
+main_formula = bf(persist_vis_yn ~ race_v2 + raven_total + highest_education_3level_final + sex_v2 + ses_employ_3level + psycheduse_life_nomic + age_v2 + vch_threshold + motivation,
+                  family = bernoulli("logit"))
+mediator_formula = bf(vch_threshold ~ race_v2 + raven_total + highest_education_3level_final + sex_v2 + ses_employ_3level + psycheduse_life_nomic*age_v2 + motivation,
+                       family=student())
+
+life_age_interxn_thresh_med <- brm(main_formula + mediator_formula + set_rescor(FALSE),
+                                   data=df,
+                                    cores = 4, 
+                                    chains = 4,
+                                    warmup=6000, 
+                                    iter = 8000,
+                                    control = list(adapt_delta = 0.98,max_treedepth=14)
+                                  )
+
+
+# # Calculate mediated effect
+# draws = as_draws_df(life_age_interxn_thresh_med)
+# a_path <- draws$b_vchthreshold_psycheduse_life_nomic
+# b_path <- draws$b_persistvisyn_vch_threshold
+# indirect <- a_path * b_path
+# quantile(indirect, c(.025, .5, .975))
+# mean(indirect < 0)    # probability mediated effect is negative
+# mean(indirect > 0)
+
+# Calculate mediated effect
+draws <- as_draws_df(life_age_interxn_thresh_med)
+
+# 1) lowest tercile of age in the data used to fit the model
+age_tercile_raw <- quantile(life_age_interxn_thresh_med$data$age_v2, probs = 1/3, na.rm = TRUE)
+
+# 2) check that parameter names exist (stop with informative error if not)
+if(!all(c("b_vchthreshold_psycheduse_life_nomic", "b_vchthreshold_psycheduse_life_nomic:age_v2",
+          "b_persistvisyn_vch_threshold",
+          "b_persistvisyn_psycheduse_life_nomic") %in% names(draws))) {
+  stop("One or more expected parameter names not found in draws. Use names(draws) to inspect.")
+}
+# 
+# for (name in c(
+#   "b_vchthreshold_psycheduse_life_nomic",
+#   "b_vchthreshold_psycheduse_life_nomic:age_v2",
+#   "b_persistvisyn_vch_threshold",
+#   "b_persistvisyn_psycheduse_life_nomic",
+#   "b_persistvisyn_psycheduse_life_nomic:age_v2"
+# )) {
+#   if (!name %in% names(draws)) {
+#     print(name)
+#   }
+# }
+
+# 3) compute a(age) and b(age) posterior draws
+
+# SP*age -> VCH effect for young people
+a0 <- draws$b_vchthreshold_psycheduse_life_nomic
+a1 <- draws$`b_vchthreshold_psycheduse_life_nomic:age_v2`
+a_at_low <- a0 + a1 * as.numeric(age_tercile_raw)   # conditional a-path at lowest tercile
+
+# Mediator effect (NOT an interaction)
+b0 <- draws$b_persistvisyn_vch_threshold
+b1_name <- "b_persistvisyn_vch_threshold:age_v2"
+b_at_low <- if(b1_name %in% names(draws)) {
+  b0 + draws[[b1_name]] * as.numeric(age_tercile_raw)
+} else {
+  b0  # if you did not include vch_threshold:age_v2, b is age-invariant
+}
+
+# 4) indirect effect at low age
+indirect_low <- a_at_low * b_at_low
+
+# summaries
+summary_indirect_low <- c(
+  median = median(indirect_low),
+  mean   = mean(indirect_low),
+  `2.5%` = quantile(indirect_low, 0.025),
+  `97.5%`= quantile(indirect_low, 0.975)
+)
+prob_neg <- mean(indirect_low < 0)
+prob_pos <- mean(indirect_low > 0)
+
+list(
+  age_tercile_raw = as.numeric(age_tercile_raw),
+  indirect_summary = summary_indirect_low,
+  prob_negative = prob_neg,
+  prob_positive = prob_pos
+)
+
+# 5) optional: proportion mediated at that age
+# total effect at age (c(age)) = c0 + c1 * age  (if you included psyche*age in outcome)
+c0 <- draws$b_persistvisyn_psycheduse_life_nomic
+c1_name <- "b_persistvisyn_psycheduse_life_nomic:age_v2"
+c_at_low <- if(c1_name %in% names(draws)) {
+  c0 + draws[[c1_name]] * as.numeric(age_tercile_raw)
+} else {
+  c0
+}
+
+prop_med_low <- indirect_low / c_at_low   # note: may be unstable if c_at_low near zero; inspect draws
+quantile(prop_med_low, c(0.025, 0.5, 0.975), na.rm = TRUE)
+mean(prop_med_low < 0)  # proportion draws where PM negative
+mean(prop_med_low > 0)  # proportion draws where PM negative
+
+
+##### LETS CHECK THE DIAGNOSTICS BEFORE WE GET TOO EXCITED
+library(brms)
+library(DHARMa)
+library(ggplot2)
+
+
+#-----------------------------------------------------------
+# Main function
+#-----------------------------------------------------------
+run_diagnostics <- function(fit, resp, spvar = NULL, ndraws = 200) {
+  
+  message("===== BASIC CONVERGENCE METRICS =====")
+  s <- summary(fit)
+  rhats <- s$fixed[, "Rhat"]
+  print(rhats)
+  message("Any Rhat > 1.01?  ", any(rhats > 1.01))
+  
+  message("\n===== POSTERIOR PREDICTIVE CHECK =====")
+  print(pp_check(fit, resp = resp))
+  
+  message("\n===== DHARMa RESIDUALS =====")
+  sim <- dh_check_brms(fit, resp = resp)
+  plot(sim)
+  
+  # Individual DHARMa tests
+  message("Heteroscedasticity p-value: ", testDispersion(sim)$p.value)
+  message("Uniformity p-value: ", testUniformity(sim)$p.value)
+  message("Outliers p-value: ", testOutliers(sim)$p.value)
+  message("Zero-inflation p-value: ", testZeroInflation(sim)$p.value)
+  message("Overall residual test: ", testResiduals(sim)$p.value)
+  
+  # For categorical predictors
+  if (!is.null(spvar) && is.factor(fit$data[[spvar]])) {
+    testCategorical(sim, catPred = fit$data[[spvar]])
+  }
+  
+  out <- list()
+  
+  if (!is.null(spvar)) {
+    message("\n===== Error Scatter vs X =====")
+    p <- pp_check(fit, type = "error_scatter_avg_vs_x", x = spvar, resp = resp)
+    print(p)
+    
+    d <- p$data
+    if (all(c("x", "y") %in% names(d))) {
+      cor_x <- cor(d$x, d$y, use = "complete.obs")
+      out$error_scatter_cor_x <- cor_x
+      message("Correlation(error, ", spvar, ") = ", round(cor_x, 3))
+    }
+  }
+  
+  #---------------------------------------------------------
+  # ERROR SCATTER VS OBSERVED Y (FIXED FOR BINARY)
+  #---------------------------------------------------------
+  message("\n===== Error Scatter vs Y =====")
+  y_obs <- fit$data[[resp]]
+  
+  # Convert to numeric if factor/binary
+  if (is.factor(y_obs) || is.character(y_obs)) {
+    y_obs_numeric <- as.numeric(as.character(y_obs))
+    message("Note: Response variable was factor/character, converted to numeric")
+  } else {
+    y_obs_numeric <- y_obs
+  }
+  
+  mu <- posterior_epred(fit, ndraws = ndraws, resp = resp)
+  avg_pred <- colMeans(mu)
+  avg_error <- avg_pred - y_obs_numeric
+  
+  # Only calculate correlation if we have numeric data
+  if (is.numeric(y_obs_numeric) && is.numeric(avg_error)) {
+    cor_y <- cor(y_obs_numeric, avg_error, use = "complete.obs")
+    out$error_scatter_cor_y <- cor_y
+    message("Correlation(error, Y) = ", round(cor_y, 3))
+  } else {
+    message("Could not calculate correlation - non-numeric data")
+    out$error_scatter_cor_y <- NA
+  }
+  
+  
+  #---------------------------------------------------------
+  # LINEARITY CHECK (SKIP FOR BINARY OUTCOMES)
+  #---------------------------------------------------------
+  #---------------------------------------------------------
+  # LINEARITY CHECK (MODIFIED FOR BINARY VS CONTINUOUS)
+  #---------------------------------------------------------
+  if (all(fit$data[[resp]] %in% c(0, 1))) {
+    # Binary outcome: check log-odds linearity
+    message("\n===== Linearity Check (Log-Odds) =====")
+    
+    fitted_probs <- fitted(fit, scale = "response", resp = resp)[, 1]
+    log_odds <- qlogis(fitted_probs)
+    
+    df_plot <- data.frame(
+      x = fit$data[[spvar]],
+      log_odds = log_odds
+    )
+    
+    p_lin <- ggplot(df_plot, aes(x = x, y = log_odds)) +
+      geom_point(alpha = 0.4) +
+      geom_smooth(method = "loess", color = "red") +
+      geom_smooth(method = "lm", color = "blue", linetype = "dashed") +
+      labs(
+        title = paste("Log-Odds Linearity:", resp),
+        x = spvar,
+        y = "Log-Odds",
+        subtitle = "Red = loess, Blue = linear. Should overlap for linear log-odds."
+      )
+    print(p_lin)
+    
+  } else {
+    # Continuous outcome: check fitted values linearity
+    message("\n===== Linearity Check (Fitted Values) =====")
+    
+    df <- cbind(
+      fit$data,
+      est = fitted(fit, scale = "response", resp = resp)[, 1]
+    )
+    
+    p_lin <- ggplot(df, aes_string(x = spvar, y = "est")) +
+      geom_point(alpha = 0.4) +
+      geom_smooth(method = "loess", color = "red") +
+      geom_smooth(method = "lm", color = "blue", linetype = "dashed") +
+      labs(
+        title = paste("Linearity:", resp),
+        x = spvar,
+        y = "Fitted Values",
+        subtitle = "Red = loess, Blue = linear. Should overlap for linearity."
+      )
+    print(p_lin)
+  }
+  invisible(out)
+}
+
+
+run_diagnostics(life_age_interxn_thresh_med, resp = "persistvisyn", spvar = "psycheduse_life_nomic:age_v2")
+
+run_diagnostics(life_age_interxn_thresh_med, resp = "vchthreshold", spvar = "psycheduse_life_nomic")
+
+
+############################################################################################################################################################################################################################
+### Considering life_exposure seems to correlate more with vch_threshold than # of uses... check the interaction & moderation models for that bad boy
+############################################################################################################################################################################################################################
+# Read in new DF (we will need to normalize variables that matter)
+df = read.csv("/Users/msg74/Desktop/powers_lab/Analysis/Aim1_Baseline/data/final/df_w_pc.csv")
+print(nrow(df))
+# Remove non SP losers
+df <- df[df$psycheduse_life_nomic>0,]
+print(nrow(df))
+# Normalize lifetime uses, raven, race, 
+df$psycheduse_life_nomic <- (df$psycheduse_life_nomic - mean(df$psycheduse_life_nomic, na.rm = TRUE)) / (2 * sd(df$psycheduse_life_nomic, na.rm = TRUE))
+df$life_exposure <- (df$life_exposure - mean(df$life_exposure, na.rm = TRUE)) / (2 * sd(df$life_exposure, na.rm = TRUE))
+df$age_v2 <- (df$age_v2 - mean(df$age_v2, na.rm = TRUE)) / (2 * sd(df$age_v2, na.rm = TRUE))
+df$raven_total <- (df$raven_total - mean(df$raven_total, na.rm = TRUE)) / (2 * sd(df$raven_total, na.rm = TRUE))
+
+# Make motivation, highest_education_3level_final, ses_employ_3level, ravce  into a factor variable
+df$motivation <- as.factor(df$motivation)
+df$race_v2 <- as.factor(df$race_v2)
+df$ses_employ_3level <- as.factor(df$ses_employ_3level)
+df$highest_education_3level_final <- as.factor(df$highest_education_3level_final)
+
+### Check # of uses as interaction
+fit_thresh_doses_interxn<- brms_master(settings="student_t", 
+                                      dataframe=df, 
+                                      dv='vch_threshold', 
+                                      iter=6000, 
+                                      sp_and_covs="race_v2 + raven_total + highest_education_3level_final + sex_v2 + ses_employ_3level + life_exposure*age_v2 + motivation", 
+                                      covs="age_moderation", 
+                                      spvar="life_exposure")
+
+
+loo_thresh_dose_interxn <- loo(fit_thresh_doses_interxn,moment_match=TRUE,reloo=TRUE)
+
+p_direction( as_draws_df(fit_thresh_doses_interxn))
+
+g_mod_thresh_dose_interxn  <- plot(conditional_effects(fit_thresh_doses_interxn ),ask=F)
+
+### wait does it work as a plain old effect? 
+fit_thresh_doses <- brms_master(settings="student_t", 
+                                       dataframe=df, 
+                                       dv='vch_threshold', 
+                                       iter=6000, 
+                                       sp_and_covs="race_v2 + raven_total + highest_education_3level_final + sex_v2 + ses_employ_3level + life_exposure + age_v2 + motivation", 
+                                       covs="life_stripped", 
+                                       spvar="life_exposure")
+
+loo_thresh_dose <- loo(fit_thresh_doses,moment_match=TRUE,reloo=TRUE)
+
+p_direction( as_draws_df(fit_thresh_doses))
+
+g_mod_thresh_dose <- plot(conditional_effects(fit_thresh_doses),ask=F)
+
+loo_compare(loo_thresh_dose,loo_thresh_dose_interxn)
+
+### darn it. is the effect clearer when looking only at age and life_exposure? 
+fit_thresh_doses_uni <- brms_master(settings="student_t", 
+                                dataframe=df, 
+                                dv='vch_threshold', 
+                                iter=6000, 
+                                sp_and_covs="life_exposure + age_v2", 
+                                covs="age_only", 
+                                spvar="life_exposure")
+
+loo_thresh_dose_uni <- loo(fit_thresh_doses_uni,moment_match=TRUE,reloo=TRUE)
+
+p_direction( as_draws_df(fit_thresh_doses_uni))
+
+g_mod_thresh_dose_uni <- plot(conditional_effects(fit_thresh_doses_uni),ask=F)
+
+loo_compare(loo_thresh_dose,loo_thresh_dose_interxn,loo_thresh_dose_uni)
+
+### what if it's literally univariate?
+fit_thresh_doses_uni_true <- brms_master(settings="student_t", 
+                                    dataframe=df, 
+                                    dv='vch_threshold', 
+                                    iter=6000, 
+                                    sp_and_covs="life_exposure", 
+                                    covs="age_only", 
+                                    spvar="life_exposure")
+
+loo_thresh_dose_uni_true <- loo(fit_thresh_doses_uni_true,moment_match=TRUE,reloo=TRUE)
+
+p_direction( as_draws_df(fit_thresh_doses_uni_true))
+
+g_mod_thresh_dose_uni <- plot(conditional_effects(fit_thresh_doses_uni_true),ask=F)
+
+loo_compare(loo_thresh_dose,loo_thresh_dose_interxn,loo_thresh_dose_uni,loo_thresh_dose_uni_true)
+
+
+### Check with full dataset
+newdf = read.csv("/Users/msg74/Desktop/powers_lab/Analysis/Aim1_Baseline/data/final/df_w_pc.csv")
+
+newdf$psycheduse_life_nomic <- (newdf$psycheduse_life_nomic - mean(newdf$psycheduse_life_nomic, na.rm = TRUE)) / (2 * sd(newdf$psycheduse_life_nomic, na.rm = TRUE))
+newdf$life_exposure <- (newdf$life_exposure - mean(newdf$life_exposure, na.rm = TRUE)) / (2 * sd(newdf$life_exposure, na.rm = TRUE))
+newdf$age_v2 <- (newdf$age_v2 - mean(newdf$age_v2, na.rm = TRUE)) / (2 * sd(newdf$age_v2, na.rm = TRUE))
+newdf$raven_total <- (newdf$raven_total - mean(newdf$raven_total, na.rm = TRUE)) / (2 * sd(newdf$raven_total, na.rm = TRUE))
+
+newdf$motivation <- as.factor(newdf$motivation)
+newdf$race_v2 <- as.factor(newdf$race_v2)
+newdf$ses_employ_3level <- as.factor(newdf$ses_employ_3level)
+newdf$highest_education_3level_final <- as.factor(newdf$highest_education_3level_final)
+
+fit_uni_full <- update(fit_thresh_doses_uni,
+       newdata=newdf)
+p_direction(fit_uni_full)
+
