@@ -1710,9 +1710,6 @@ run_diagnostics <- function(fit, resp, spvar = NULL, ndraws = 200) {
   
   
   #---------------------------------------------------------
-  # LINEARITY CHECK (SKIP FOR BINARY OUTCOMES)
-  #---------------------------------------------------------
-  #---------------------------------------------------------
   # LINEARITY CHECK (MODIFIED FOR BINARY VS CONTINUOUS)
   #---------------------------------------------------------
   if (all(fit$data[[resp]] %in% c(0, 1))) {

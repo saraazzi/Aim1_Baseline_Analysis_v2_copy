@@ -44,7 +44,11 @@ print("first we now need to read in the dataframe before the call...")
 
 df_new <- read.csv(file.path(args[5],"covariate_dfs", paste0("df_",args[2],".csv")))
 
-mediate_and_save <- function (settings, mediator, settings_mediator, dataframe, dv=NA, yes_trials=NA, iter=4000, sp_and_covs,sp_and_covs_and_mediator,covs,spvar) {
+mediate_and_save <- function (settings, mediator, settings_mediator, dataframe, dv=NA, yes_trials=NA, iter=4000, sp_and_covs,sp_and_covs_and_mediator,covs,spvar,args=NULL) {
+    
+    
+    mediator_non_normalized <- if(!is.null(args) && length(args) >= 13) args[13] else mediator
+    print(paste0("Mediator formula DV is: ", mediator_non_normalized))
 
   #Define the formula string, family, and link function based on settings in function call
   if (settings == "binomial_hierarchial"){
@@ -142,6 +146,7 @@ mediate_and_save <- function (settings, mediator, settings_mediator, dataframe, 
       fam_to_use = zero_inflated_beta()
       dataframe <- dataframe[complete.cases(dataframe[[dv]]), ]
     } else if (settings == "beta"){
+
       formula_str <- paste0(dv," ~ ",sp_and_covs_and_mediator)
       fam_to_use = Beta()
       # divide by 5 so all values are between 0 and 1
@@ -162,92 +167,92 @@ mediate_and_save <- function (settings, mediator, settings_mediator, dataframe, 
 
   ###### MEDIATOR FORMULA -- mediator ~ x
   if (settings_mediator == "lognormal_hierarchial"){
-    formula_str_mediator <- paste0(mediator," ~ ",sp_and_covs," + (1|record_id)")
+    formula_str_mediator <- paste0(mediator_non_normalized," ~ ",sp_and_covs," + (1|record_id)")
     fam_to_use_mediator = lognormal()
-    dataframe <- dataframe[complete.cases(dataframe[[mediator]]), ]
+    dataframe <- dataframe[complete.cases(dataframe[[mediator_non_normalized]]), ]
   } else if (settings_mediator == "lognormal_norm"){
     print("We found the lognormal_norm!")
-    formula_str_mediator <- paste0(mediator," ~ ",sp_and_covs)
+    formula_str_mediator <- paste0(mediator_non_normalized," ~ ",sp_and_covs)
     fam_to_use_mediator = lognormal()
-    dataframe <- dataframe[complete.cases(dataframe[[mediator]]), ]
-    dataframe[[mediator]] <- abs(dataframe[[mediator]])
+    dataframe <- dataframe[complete.cases(dataframe[[mediator_non_normalized]]), ]
+    dataframe[[mediator]] <- abs(dataframe[[mediator_non_normalized]])
     
   } else if (settings_mediator == "ordinal"){
     print("oooh lets run w special ordinal fam!")
-    formula_str_mediator <- paste0(mediator," ~ ",sp_and_covs)
+    formula_str_mediator <- paste0(mediator_non_normalized," ~ ",sp_and_covs)
     fam_to_use_mediator = cumulative()
-    dataframe <- dataframe[complete.cases(dataframe[[mediator]]), ]
+    dataframe <- dataframe[complete.cases(dataframe[[mediator_non_normalized]]), ]
     # Convert to ordered factor for ordinals family
     ordinal_levels <- min(dataframe[[mediator]], na.rm=TRUE):max(dataframe[[mediator]], na.rm=TRUE)
     dataframe[[mediator]] <- factor(dataframe[[mediator]], levels=ordinal_levels, ordered=TRUE)    
   } else if (settings_mediator == "gaussian_norm"){
-    formula_str_mediator <- paste0(mediator," ~ ",sp_and_covs)
+    formula_str_mediator <- paste0(mediator_non_normalized," ~ ",sp_and_covs)
     fam_to_use_mediator = gaussian(link = "identity")
-    dataframe <- dataframe[complete.cases(dataframe[[mediator]]), ]
+    dataframe <- dataframe[complete.cases(dataframe[[mediator_non_normalized]]), ]
   } else if (settings_mediator == "gaussian_hierarchial"){
-    formula_str_mediator <- paste0(mediator," ~ ",sp_and_covs," + (1|record_id)")
+    formula_str_mediator <- paste0(mediator_non_normalized," ~ ",sp_and_covs," + (1|record_id)")
     fam_to_use_mediator = gaussian(link = "identity")
-    dataframe <- dataframe[complete.cases(dataframe[[mediator]]), ]
+    dataframe <- dataframe[complete.cases(dataframe[[mediator_non_normalized]]), ]
   } else if (settings_mediator == "student_t"){
-    formula_str_mediator <- paste0(mediator," ~ ",sp_and_covs)
+    formula_str_mediator <- paste0(mediator_non_normalized," ~ ",sp_and_covs)
     fam_to_use_mediator = student(link = "identity")
-    dataframe <- dataframe[complete.cases(dataframe[[mediator]]), ]
+    dataframe <- dataframe[complete.cases(dataframe[[mediator_non_normalized]]), ]
   } else if (settings_mediator == "student_t_hierarchial"){
-    formula_str_mediator <-  paste0(mediator," ~ ",sp_and_covs," + (1|record_id)")
+    formula_str_mediator <-  paste0(mediator_non_normalized," ~ ",sp_and_covs," + (1|record_id)")
     fam_to_use_mediator = student(link = "identity")
-    dataframe <- dataframe[complete.cases(dataframe[[mediator]]), ]
+    dataframe <- dataframe[complete.cases(dataframe[[mediator_non_normalized]]), ]
   } else if (settings_mediator == "student_t_lognormal_hierarchial"){
-    formula_str_mediator <-  paste0(mediator," ~ ",sp_and_covs," + (1|record_id)")
+    formula_str_mediator <-  paste0(mediator_non_normalized," ~ ",sp_and_covs," + (1|record_id)")
     fam_to_use_mediator = student(link = "identity")
     # log transform dv after dropping 0s
     dataframe <- dataframe[dataframe[[mediator]] > 0, ]
     dataframe[[mediator]] <- log(dataframe[[mediator]])
-    dataframe <- dataframe[complete.cases(dataframe[[mediator]]), ]
+    dataframe <- dataframe[complete.cases(dataframe[[mediator_non_normalized]]), ]
   } else if (settings_mediator == "student_t_lognormal_norm"){
     print("We found the lognormal_student_norm!")
-    formula_str_mediator <-  paste0(mediator," ~ ",sp_and_covs)
+    formula_str_mediator <-  paste0(mediator_non_normalized," ~ ",sp_and_covs)
     fam_to_use_mediator = student(link = "identity")
     # log transform dv after dropping 0s
     dataframe <- dataframe[dataframe[[mediator]] > 0, ]
     dataframe[[mediator]] <- log(dataframe[[mediator]])
-    dataframe <- dataframe[complete.cases(dataframe[[mediator]]), ]
-    dataframe[[mediator]] <- abs(dataframe[[mediator]])
+    dataframe <- dataframe[complete.cases(dataframe[[mediator_non_normalized]]), ]
+    dataframe[[mediator]] <- abs(dataframe[[mediator_non_normalized]])
 } else if (settings_mediator == "negbinomial"){
-    formula_str_mediator <-  paste0(mediator," ~ ",sp_and_covs)
+    formula_str_mediator <-  paste0(mediator_non_normalized," ~ ",sp_and_covs)
     fam_to_use_mediator = negbinomial()
-    dataframe <- dataframe[complete.cases(dataframe[[mediator]]), ]
+    dataframe <- dataframe[complete.cases(dataframe[[mediator_non_normalized]]), ]
 } else if (settings_mediator == "zero_poisson"){
-    formula_str_mediator <-  paste0(mediator," ~ ",sp_and_covs)
+    formula_str_mediator <-  paste0(mediator_non_normalized," ~ ",sp_and_covs)
     fam_to_use_mediator = zero_inflated_poisson()
-    dataframe <- dataframe[complete.cases(dataframe[[mediator]]), ]
+    dataframe <- dataframe[complete.cases(dataframe[[mediator_non_normalized]]), ]
 } else if (settings_mediator == "logistic"){
-    formula_str_mediator <-  paste0(mediator," ~ ",sp_and_covs)
+    formula_str_mediator <-  paste0(mediator_non_normalized," ~ ",sp_and_covs)
     fam_to_use_mediator = bernoulli(link="logit")
-    dataframe <- dataframe[complete.cases(dataframe[[mediator]]), ]
+    dataframe <- dataframe[complete.cases(dataframe[[mediator_non_normalized]]), ]
   } else if (settings_mediator == "zero_inflated_beta"){
-      formula_str_mediator <-  paste0(mediator," ~ ",sp_and_covs)
+      formula_str_mediator <-  paste0(mediator_non_normalized," ~ ",sp_and_covs)
       fam_to_use_mediator = zero_inflated_beta()
-      dataframe <- dataframe[complete.cases(dataframe[[mediator]]), ]
+      dataframe <- dataframe[complete.cases(dataframe[[mediator_non_normalized]]), ]
     } else if (settings_mediator == "zero_inflated_beta_hierarchial"){
-      formula_str_mediator <-  paste0(mediator," ~ ",sp_and_covs," + (1|record_id)")
+      formula_str_mediator <-  paste0(mediator_non_normalized," ~ ",sp_and_covs," + (1|record_id)")
       fam_to_use_mediator = zero_inflated_beta()
-      dataframe <- dataframe[complete.cases(dataframe[[mediator]]), ]
+      dataframe <- dataframe[complete.cases(dataframe[[mediator_non_normalized]]), ]
     } else if (settings_mediator == "beta"){
-      formula_str_mediator <- paste0(mediator," ~ ",sp_and_covs)
+      formula_str_mediator <- paste0(mediator_non_normalized," ~ ",sp_and_covs)
       fam_to_use_mediator = Beta()
       # divide by 5 so all values are between 0 and 1
-      dataframe[[mediator]] <- dataframe[[mediator]] / 5
-      dataframe <- dataframe[complete.cases(dataframe[[mediator]]), ]
+      dataframe[[mediator]] <- dataframe[[mediator_non_normalized]] / 5
+      dataframe <- dataframe[complete.cases(dataframe[[mediator_non_normalized]]), ]
     } else if (settings_mediator == "beta_hierarchial"){
-      formula_str_mediator <- paste0(mediator," ~ ",sp_and_covs," + (1|record_id)")
+      formula_str_mediator <- paste0(mediator_non_normalized," ~ ",sp_and_covs," + (1|record_id)")
       fam_to_use_mediator = Beta()
-      dataframe[[mediator]] <- dataframe[[mediator]] / 5
-      dataframe <- dataframe[complete.cases(dataframe[[mediator]]), ]
+      dataframe[[mediator]] <- dataframe[[mediator_non_normalized]] / 5
+      dataframe <- dataframe[complete.cases(dataframe[[mediator_non_normalized]]), ]
     } else if (settings_mediator == "zero_negbinomial"){
-    formula_str_mediator <- paste0(mediator," ~ ",sp_and_covs)
+    formula_str_mediator <- paste0(mediator_non_normalized," ~ ",sp_and_covs)
     fam_to_use_mediator = zero_inflated_negbinomial()
-    dataframe <- dataframe[complete.cases(dataframe[[mediator]]), ]
-  }
+    dataframe <- dataframe[complete.cases(dataframe[[mediator_non_normalized]]), ]
+    }
   
   mediator_model <- bf(as.formula(formula_str_mediator),family=fam_to_use_mediator)
 
@@ -306,7 +311,10 @@ mediate_and_save <- function (settings, mediator, settings_mediator, dataframe, 
          plot = posterior_predictive_check, width = 10, height = 8, dpi = 800)  
   
   print("Now the name of the mediator...")
-  mediator_wo_underscore = gsub("_","",mediator)
+  # mediator_wo_underscore = gsub("_","",mediator)
+  mediator_wo_underscore = gsub("_","",mediator_non_normalized)  # Change this line
+
+
   print("and the pp check")
   posterior_predictive_check_mediator <- pp_check(fit1, resp = mediator_wo_underscore)
   ggsave(file.path(mediator, covs, pp_dir, paste0(mediator,"_posterior_check_plot.png")), 
@@ -379,14 +387,50 @@ mediate_and_save <- function (settings, mediator, settings_mediator, dataframe, 
   
   # DHARMa tests for DV
   if (!is.null(sim_residuals_dv)) {
-    # Heteroscedasticity (dispersion test)
+    # Heteroscedasticity (quantile regression vs. predictor variable) -- SP use first, then mediator
     tryCatch({
       hetero_test <- testDispersion(sim_residuals_dv, plot = FALSE)
+      hetero_test <- testQuantiles(sim_residuals_dv, fit1$data[[spvar]])
       diagnostics_list_dv$dharma_heteroscedasticity_pval <- hetero_test$p.value
       print(paste0("DV DHARMa heteroscedasticity p-value: ", round(hetero_test$p.value, 3)))
     }, error = function(e) {
       diagnostics_list_dv$dharma_heteroscedasticity_pval <- NA
     })
+
+  # Heteroscedasticity check plot for DV
+  tryCatch({
+    if (!is.null(sim_residuals_dv)) {
+      png(file.path(mediator, covs, diagnostic_dir, paste0(dv,"_",spvar,"_heteroscedasticity_check.png")), 
+          width = 2200, height = 1700, res = 300)
+      plotResiduals(sim_residuals_dv, fit1$data[[spvar]])
+      dev.off()
+    }
+  }, error = function(e) {
+    print(paste0("Heteroscedasticity plot failed for DV x ", spvar, ": ", e$message))
+  })
+
+  # Heteroscedasticity (quantile regression vs. mediator variable)
+    tryCatch({
+      hetero_test_mediator <- testDispersion(sim_residuals_dv, plot = FALSE)
+      hetero_test_mediator <- testQuantiles(sim_residuals_dv, fit1$data[[mediator]])
+      diagnostics_list_dv$dharma_heteroscedasticity_pval_mediator <- hetero_test_mediator$p.value
+      print(paste0("DV DHARMa heteroscedasticity p-value (mediator): ", round(hetero_test_mediator$p.value, 3)))
+    }, error = function(e) {
+      diagnostics_list_dv$dharma_heteroscedasticity_pval_mediator <- NA
+    })
+
+  # Heteroscedasticity check plot for DV vs mediator
+  tryCatch({
+    if (!is.null(sim_residuals_dv)) {
+      png(file.path(mediator, covs, diagnostic_dir, paste0(dv,"_",mediator,"_heteroscedasticity_check.png")), 
+          width = 2200, height  = 1700, res = 300)
+      plotResiduals(sim_residuals_dv, fit1$data[[mediator]])
+      dev.off()
+    }
+  }, error = function(e) {
+    print(paste0("Heteroscedasticity plot failed for DV x mediator: ", e$message))
+  })
+  
     
     # Uniformity test
     tryCatch({
@@ -578,18 +622,6 @@ mediate_and_save <- function (settings, mediator, settings_mediator, dataframe, 
     diagnostics_list_dv$linearity_check_cor <- NA
   })
   
-  # Heteroscedasticity check plot for DV
-  tryCatch({
-    if (!is.null(sim_residuals_dv)) {
-      png(file.path(mediator, covs, diagnostic_dir, paste0(dv,"_heteroscedasticity_check.png")), 
-          width = 2200, height = 1700, res = 300)
-      plotResiduals(sim_residuals_dv, quantreg = TRUE)
-      dev.off()
-    }
-  }, error = function(e) {
-    print(paste0("Heteroscedasticity plot failed for DV: ", e$message))
-  })
-  
   # Posterior correlations for DV
   tryCatch({
     spvar_name_dv <- paste0("b_", dv_withoutunderscore, "_", spvar)
@@ -727,7 +759,7 @@ mediate_and_save <- function (settings, mediator, settings_mediator, dataframe, 
   tryCatch({
     errors_y_med <- pp_check(fit1, type = "error_scatter_avg", resp = mediator_wo_underscore)
     
-    y <- fit1$data[[mediator]]
+    y <- fit1$data[[mediator_non_normalized]]
     epred <- posterior_epred(fit1, ndraws = 100, resp = mediator_wo_underscore)
     avg_pred <- colMeans(epred)
     avg_error <- avg_pred - y
@@ -762,7 +794,8 @@ mediate_and_save <- function (settings, mediator, settings_mediator, dataframe, 
     post_mu <- fitted(fit1, scale = "response", resp = mediator_wo_underscore)
     df_check <- data.frame(
       x = dat[[spvar]],
-      y = dat[[mediator]],
+      # y = dat[[mediator]],
+      y = dat[[mediator_non_normalized]],
       mu = post_mu[, "Estimate"]
     )
     
@@ -956,5 +989,6 @@ mediate_and_save(
              settings_mediator=args[10], 
              sp_and_covs_and_mediator=args[8], 
              covs=args[2], 
-             spvar=args[11]
+             spvar=args[11],
+             args=args
 )
