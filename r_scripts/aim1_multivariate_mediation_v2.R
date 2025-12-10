@@ -213,8 +213,8 @@ mediate_and_save <- function (settings, mediator, settings_mediator, dataframe, 
     formula_str_mediator <-  paste0(mediator_non_normalized," ~ ",sp_and_covs)
     fam_to_use_mediator = student(link = "identity")
     # log transform dv after dropping 0s
-    dataframe <- dataframe[dataframe[[mediator]] > 0, ]
-    dataframe[[mediator]] <- log(dataframe[[mediator]])
+    dataframe <- dataframe[dataframe[[mediator_non_normalized]] > 0, ]
+    dataframe[[mediator]] <- log(dataframe[[mediator_non_normalized]])
     dataframe <- dataframe[complete.cases(dataframe[[mediator_non_normalized]]), ]
     dataframe[[mediator]] <- abs(dataframe[[mediator_non_normalized]])
 } else if (settings_mediator == "negbinomial"){
@@ -241,12 +241,12 @@ mediate_and_save <- function (settings, mediator, settings_mediator, dataframe, 
       formula_str_mediator <- paste0(mediator_non_normalized," ~ ",sp_and_covs)
       fam_to_use_mediator = Beta()
       # divide by 5 so all values are between 0 and 1
-      dataframe[[mediator]] <- dataframe[[mediator_non_normalized]] / 5
+      dataframe[[mediator_non_normalized]] <- dataframe[[mediator_non_normalized]] / 5
       dataframe <- dataframe[complete.cases(dataframe[[mediator_non_normalized]]), ]
     } else if (settings_mediator == "beta_hierarchial"){
       formula_str_mediator <- paste0(mediator_non_normalized," ~ ",sp_and_covs," + (1|record_id)")
       fam_to_use_mediator = Beta()
-      dataframe[[mediator]] <- dataframe[[mediator_non_normalized]] / 5
+      dataframe[[mediator_non_normalized]] <- dataframe[[mediator_non_normalized]] / 5
       dataframe <- dataframe[complete.cases(dataframe[[mediator_non_normalized]]), ]
     } else if (settings_mediator == "zero_negbinomial"){
     formula_str_mediator <- paste0(mediator_non_normalized," ~ ",sp_and_covs)
